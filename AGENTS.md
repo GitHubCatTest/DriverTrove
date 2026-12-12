@@ -8,6 +8,7 @@
 - `npm run scan -- --updates --summary` — live provider smoke test; network-dependent.
 - `npm start` — launches the Electron app.
 - `npm run dist` — builds portable Windows executable with electron-builder.
+- When smoke-testing the packaged executable, first stop leftover source `electron.exe`/`DriverTrove.exe` test processes. The app uses a single-instance lock, so a second instance exits silently. In this development shell, remove `ELECTRON_RUN_AS_NODE` from the child environment before launching Electron directly.
 
 ## Safety constraints
 

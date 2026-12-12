@@ -92,7 +92,7 @@ Build a portable Windows executable:
 npm run dist
 ```
 
-The unsigned portable executable is written under `dist/`. Unsigned binaries will trigger SmartScreen; a release process should use a properly acquired code-signing certificate rather than asking users to bypass warnings.
+The unsigned portable executable is written under `dist/`. Unsigned binaries will trigger SmartScreen; a release process should use a properly acquired code-signing certificate rather than asking users to bypass warnings. Read-only inventory/update scanning works as a standard user. Creating restore points, exporting drivers, staging/installing INFs, and rolling back drivers generally require running DriverTrove elevated as an administrator; the Settings page reports the current elevation state.
 
 DriverTrove currently has no runtime npm dependencies in the packaged app (`npm audit --omit=dev` reports zero vulnerabilities). Development-time `npm audit` output can include transitive electron-builder tool-chain advisories; do not “fix” them by forcing incompatible major versions without validating the whole packaging pipeline.
 
