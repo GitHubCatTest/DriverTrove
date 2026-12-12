@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="20" y1="12" x2="108" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#16242d"/>
+      <stop offset="0.58" stop-color="#0b141b"/>
+      <stop offset="1" stop-color="#071015"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="35" y1="34" x2="93" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#69e6dc"/>
+      <stop offset="1" stop-color="#21a9ad"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)" filter="url(#softShadow)"/>
+  <rect x="14.5" y="14.5" width="99" height="99" rx="23" fill="none" stroke="#29414d" stroke-width="1.5"/>
+  <path d="M64 27 94 44v40L64 101 34 84V44z" fill="#0f1c24" stroke="#365665" stroke-width="2"/>
+  <path d="M64 36 85 48v31L64 92 43 79V48z" fill="none" stroke="url(#trace)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 66h14l8-10h13" fill="none" stroke="#e6a94a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m54 72 7 7 15-18" fill="none" stroke="#eef9f8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="66" r="4.5" fill="#e6a94a"/>
+  <circle cx="83" cy="56" r="4.5" fill="#e6a94a"/>
+</svg>

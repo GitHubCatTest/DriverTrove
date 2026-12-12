@@ -492,8 +492,8 @@
         healthScore: 78
       },
       warnings: [
-        'One imaging device has no installed driver. Exact hardware IDs are available for catalog review.',
-        'Two devices have unsigned or unverified driver provenance. Treat broad vendor packages as review items.',
+        'One imaging device has no installed driver. Review it before choosing a driver.',
+        'Two devices use drivers that could not be fully verified. Treat broad vendor packages carefully.',
         'This scan is read-only. Backup and restore actions are separate operations.'
       ]
     };
@@ -681,7 +681,7 @@
       ],
       notices: [
         'Offers are metadata candidates. DriverTrove does not execute or install vendor packages automatically.',
-        'Low-confidence or generic packages remain visible for auditability but are not treated as correct.'
+        'Low-confidence or generic packages remain visible so you can review them; they are not treated as correct.'
       ],
       errors: [
         {
@@ -745,7 +745,7 @@
         timestamp: new Date(now - 27 * 60 * 1000).toISOString(),
         type: 'update',
         title: 'Vendor catalogs checked',
-        message: '6 candidate offers found; 3 require manual applicability review.',
+        message: '6 possible updates found; 3 need manual review.',
         status: 'warning'
       },
       {
@@ -812,7 +812,7 @@
     async scanUpdates() {
       await wait(920);
       mockDb.updateResult.generatedAt = nowIso();
-      pushMockActivity('update', 'Vendor update scan completed', 'Catalog evidence refreshed; manual review flags retained.', 'success');
+      pushMockActivity('update', 'Vendor update scan completed', 'Driver matches refreshed; manual review flags retained.', 'success');
       return mockSuccess({ result: deepClone(mockDb.updateResult) });
     },
 
@@ -1029,8 +1029,8 @@
   function cacheElements() {
     const ids = [
       'mainContent', 'pageTitle', 'connectionDot', 'connectionLabel', 'connectionDetail',
-      'globalScanButton', 'refreshActivityButton', 'lastScanOutput', 'overviewStatusRegion',
-      'overviewMetrics', 'topologyMount', 'topologyLegend', 'overviewWarnings', 'overviewActivity',
+      'globalScanButton', 'lastScanOutput', 'overviewStatusRegion',
+      'overviewMetrics', 'overviewWarnings', 'overviewActivity',
       'deviceStatusRegion', 'deviceSearch', 'deviceClassFilter', 'deviceStatusFilter',
       'clearDeviceFiltersButton', 'deviceResultsMeta', 'deviceTableBody', 'deviceTableWrap',
       'deviceDrawer', 'drawerBackdrop', 'drawerTitle', 'drawerContent', 'closeDrawerButton',
@@ -1219,7 +1219,9 @@
 
   function setupGlobalActions() {
     el.globalScanButton.addEventListener('click', () => scanSystem({ manual: true }));
-    el.refreshActivityButton.addEventListener('click', () => loadActivity(true));
+    if (el.refreshActivityButton) {
+      el.refreshActivityButton.addEventListener('click', () => loadActivity(true));
+    }
 
     document.addEventListener('click', (event) => {
       const action = event.target.closest('[data-action]');
@@ -1244,8 +1246,8 @@
     if (!bridge) {
       state.bridgeMode = 'mock';
       el.connectionDot.className = 'status-dot status-dot--mock';
-      el.connectionLabel.textContent = 'Mock data mode';
-      el.connectionDetail.textContent = 'window.driverTrove is unavailable; browser-safe sample data is active';
+      el.connectionLabel.textContent = 'Demo mode';
+      el.connectionDetail.textContent = 'Sample data only';
       return;
     }
 
@@ -1253,13 +1255,13 @@
     if (available.length === REQUIRED_METHODS.length) {
       state.bridgeMode = 'electron';
       el.connectionDot.className = 'status-dot status-dot--ok';
-      el.connectionLabel.textContent = 'Electron bridge connected';
-      el.connectionDetail.textContent = `${available.length} contract methods available`;
+      el.connectionLabel.textContent = 'Ready';
+      el.connectionDetail.textContent = 'Local driver service connected';
     } else {
       state.bridgeMode = 'partial';
       el.connectionDot.className = 'status-dot status-dot--error';
-      el.connectionLabel.textContent = 'Partial bridge';
-      el.connectionDetail.textContent = `${available.length}/${REQUIRED_METHODS.length} methods available; missing calls use mock fallback`;
+      el.connectionLabel.textContent = 'Limited connection';
+      el.connectionDetail.textContent = 'Some local features are unavailable';
     }
   }
 
@@ -1335,9 +1337,7 @@
 
     if (state.scanLoading) {
       el.overviewStatusRegion.innerHTML = '';
-      el.overviewMetrics.innerHTML = Array.from({ length: 5 }, () => '<article class="metric-card"><div class="skeleton-block skeleton-block--metric"></div></article>').join('');
-      el.topologyMount.innerHTML = loadingBlock('Enumerating hardware classes');
-      el.topologyLegend.innerHTML = '';
+      el.overviewMetrics.innerHTML = Array.from({ length: 4 }, () => '<article class="metric-card"><div class="skeleton-block skeleton-block--metric"></div></article>').join('');
       el.overviewWarnings.innerHTML = loadingBlock('Collecting scan warnings');
       el.lastScanOutput.textContent = 'Scan in progress';
       return;
@@ -1346,8 +1346,6 @@
     if (state.scanError) {
       el.overviewStatusRegion.innerHTML = noticeHtml('error', 'Scan unavailable', state.scanError);
       el.overviewMetrics.innerHTML = '';
-      el.topologyMount.innerHTML = stateBlock('error', 'Topology unavailable', 'Run a successful system scan to build the hardware class rail.', '<button class="button button-secondary" type="button" data-action="scan-system">Retry scan</button>');
-      el.topologyLegend.innerHTML = '';
       el.overviewWarnings.innerHTML = stateBlock('error', 'Warnings unavailable', 'Scan warnings cannot be read until the scan succeeds.');
       el.lastScanOutput.textContent = 'Scan failed';
       return;
@@ -1356,9 +1354,7 @@
     if (!scan) {
       el.overviewStatusRegion.innerHTML = '';
       el.overviewMetrics.innerHTML = '';
-      el.topologyMount.innerHTML = stateBlock('empty', 'No system scan yet', 'Run a read-only scan to enumerate devices and build the class rail.', '<button class="button button-primary" type="button" data-action="scan-system">Scan system</button>');
-      el.topologyLegend.innerHTML = '';
-      el.overviewWarnings.innerHTML = stateBlock('empty', 'No warnings yet', 'Scan warnings and provenance notes will appear here after enumeration.');
+      el.overviewWarnings.innerHTML = stateBlock('empty', 'No warnings yet', 'Scan warnings will appear here after the scan finishes.');
       el.lastScanOutput.textContent = 'No scan has run yet';
       return;
     }
@@ -1371,7 +1367,7 @@
       metricCard({
         label: 'Health score',
         value: `${scan.summary.healthScore}`,
-        detail: scan.summary.problem ? 'Review required before servicing' : 'No blocking scan problems',
+        detail: scan.summary.problem ? 'Review before changing drivers' : 'No blocking scan problems',
         tone: healthTone,
         meter: scan.summary.healthScore
       }),
@@ -1384,125 +1380,38 @@
       metricCard({
         label: 'Problem devices',
         value: String(scan.summary.problem),
-        detail: scan.summary.problem ? 'Inspect problem codes in Devices' : 'No problem codes reported',
+        detail: scan.summary.problem ? 'Open Devices to inspect' : 'No device problems reported',
         tone: scan.summary.problem ? 'danger' : 'good'
       }),
       metricCard({
-        label: 'Unsigned / unknown',
+        label: 'Unverified drivers',
         value: String(scan.summary.unsigned),
-        detail: scan.summary.unsigned ? 'Verify signer before any action' : 'All inventoried drivers signed',
+        detail: scan.summary.unsigned ? 'Verify the publisher first' : 'All inventoried drivers signed',
         tone: scan.summary.unsigned ? 'warning' : 'good'
-      }),
-      metricCard({
-        label: 'Host',
-        value: truncate(scan.host.machineName || scan.host.model, 13),
-        detail: `${compactText(scan.host.manufacturer)} ${compactText(scan.host.model, '')}`.trim(),
-        tone: ''
       })
     ].join('');
 
-    renderTopology(scan);
     renderOverviewWarnings(scan);
     renderOverviewActivity();
   }
 
-  function classHealth(scan, className) {
-    const devices = scan.devices.filter((device) => (device.deviceClass || 'Unknown') === className);
-    if (devices.some((device) => device.missingDriver || (device.problemCode !== null && device.problemCode !== undefined))) {
-      return 'problem';
-    }
-    if (devices.some((device) => device.isSigned !== true)) {
-      return 'review';
-    }
-    return 'ok';
-  }
-
-  function renderTopology(scan) {
-    const entries = Object.entries(scan.summary.classes || {})
-      .map(([className, count]) => [compactText(className, 'Unknown'), asNumber(count)])
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-    if (!entries.length) {
-      el.topologyMount.innerHTML = stateBlock('empty', 'No classes reported', 'The scan did not include class counts.');
-      el.topologyLegend.innerHTML = '';
-      return;
-    }
-
-    const columns = Math.ceil(entries.length / 2);
-    const width = Math.max(740, 310 + columns * 170);
-    const hostX = 94;
-    const railY = 126;
-    const railEnd = width - 36;
-    const travel = width > 1030 ? 'large' : width > 850 ? 'medium' : 'small';
-
-    const nodes = entries.map(([className, count], index) => {
-      const column = Math.floor(index / 2);
-      const row = index % 2;
-      return {
-        className,
-        count,
-        x: 292 + column * 170,
-        y: row === 0 ? 76 : 176,
-        health: classHealth(scan, className)
-      };
-    });
-
-    const links = nodes.map((node) => {
-      const elbowX = node.x - 54;
-      const path = `M ${hostX + 68} ${railY} H ${elbowX} V ${node.y} H ${node.x - 64}`;
-      return `<path class="topology-link topology-link--${node.health}" d="${path}"/>`;
-    }).join('');
-
-    const nodeMarkup = nodes.map((node) => {
-      const label = truncate(classLabel(node.className), 18);
-      const healthText = node.health === 'problem' ? 'problem' : node.health === 'review' ? 'review' : 'ok';
-      return `
-        <g class="topology-node topology-node--${node.health}" tabindex="0" role="img" aria-label="${escapeAttribute(label)}: ${node.count} device${node.count === 1 ? '' : 's'}, ${healthText}">
-          <rect x="${node.x - 62}" y="${node.y - 27}" width="124" height="54" rx="7"/>
-          <text x="${node.x}" y="${node.y - 3}" text-anchor="middle" font-size="11" font-weight="700">${escapeHtml(truncate(node.className, 15))}</text>
-          <text x="${node.x}" y="${node.y + 15}" text-anchor="middle" font-size="10" fill="#8f9ca2">${node.count} device${node.count === 1 ? '' : 's'}</text>
-        </g>
-      `;
-    }).join('');
-
-    const hostLabel = truncate(scan.host.machineName || scan.host.model || 'Local system', 16);
-    const osLabel = `${compactText(scan.host.displayVersion, '')} ${compactText(scan.host.architecture, '')}`.trim() || 'Windows host';
-
-    el.topologyMount.innerHTML = `
-      <div class="topology-board">
-        <svg class="topology-svg" data-travel="${travel}" viewBox="0 0 ${width} 250" role="img" aria-labelledby="topologySvgTitle topologySvgDesc">
-          <title id="topologySvgTitle">Hardware class topology</title>
-          <desc id="topologySvgDesc">A central scan rail connecting the local Windows host to detected hardware classes.</desc>
-          <line class="topology-rail" x1="${hostX + 68}" y1="${railY}" x2="${railEnd}" y2="${railY}"/>
-          <line class="topology-rail-pulse" x1="${hostX + 68}" y1="${railY}" x2="${railEnd}" y2="${railY}"/>
-          ${links}
-          <g class="topology-host">
-            <rect x="${hostX - 68}" y="${railY - 42}" width="136" height="84" rx="8"/>
-            <text x="${hostX}" y="${railY - 13}" text-anchor="middle" font-size="11" font-weight="700">${escapeHtml(hostLabel)}</text>
-            <text x="${hostX}" y="${railY + 5}" text-anchor="middle" font-size="10">${escapeHtml(truncate(scan.host.model || 'Windows host', 20))}</text>
-            <text x="${hostX}" y="${railY + 23}" text-anchor="middle" font-size="10">${escapeHtml(truncate(osLabel, 22))}</text>
-          </g>
-          ${nodeMarkup}
-          <line class="topology-scanline" x1="${hostX + 68}" y1="${railY}" x2="${hostX + 70}" y2="${railY}"/>
-        </svg>
-      </div>
-    `;
-
-    el.topologyLegend.innerHTML = nodes.map((node) => `
-      <li class="topology-chip topology-chip--${node.health}">
-        <i aria-hidden="true"></i>
-        <span>${escapeHtml(classLabel(node.className))}: ${node.count}</span>
-      </li>
-    `).join('');
-  }
-
   function renderOverviewWarnings(scan) {
     if (!scan.warnings.length) {
-      el.overviewWarnings.innerHTML = noticeHtml('success', 'No scan warnings', 'The read-only scan did not report provenance or inventory warnings.');
+      el.overviewWarnings.innerHTML = noticeHtml('success', 'No scan warnings', 'The read-only scan did not report any driver or inventory warnings.');
       return;
     }
 
-    el.overviewWarnings.innerHTML = scan.warnings.map((warning) => noticeHtml('warning', 'Review before servicing', warning)).join('');
+    el.overviewWarnings.innerHTML = `
+      <div class="notice notice-warning">
+        ${iconUse('warning')}
+        <div>
+          <strong>Review before changing drivers</strong>
+          <ul class="warning-list">
+            ${scan.warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
   }
 
   function humanizeActivityType(type) {
@@ -1511,13 +1420,13 @@
       update: 'Update event',
       updates: 'Update scan',
       download: 'Package download',
-      catalog: 'Catalog search',
+      catalog: 'Driver lookup',
       backup: 'Driver backup',
       restore: 'Restore event',
       'restore-point': 'Restore point',
       install: 'Install event',
-      inf: 'INF servicing',
-      servicing: 'Driver servicing',
+      inf: 'Manual install',
+      servicing: 'Driver change',
       'driver-stage': 'INF staged',
       'driver-install': 'INF install',
       'driver-rollback': 'Driver rollback',
@@ -1682,19 +1591,19 @@
       const health = deviceHealth(device);
       const key = compactText(device.key || device.instanceId, device.deviceName);
       const provider = compactText(device.provider || device.manufacturer, 'No provider');
+      const manufacturer = compactText(device.manufacturer, 'Manufacturer unknown');
       const version = compactText(device.driverVersion, device.missingDriver ? 'No driver installed' : 'Version unknown');
       return `
         <tr tabindex="0" data-device-key="${escapeAttribute(key)}" aria-label="Inspect ${escapeAttribute(compactText(device.deviceName, 'device'))}">
           <td>
             <div class="device-name">
               <strong>${escapeHtml(compactText(device.deviceName, 'Unknown device'))}</strong>
-              <span>${escapeHtml(truncate(device.instanceId, 72))}</span>
+              <span>${escapeHtml(manufacturer)}</span>
             </div>
           </td>
           <td>
             <div class="class-cell">
               <strong>${escapeHtml(classLabel(device.deviceClass))}</strong>
-              <span>${escapeHtml(compactText(device.deviceClass, 'Unknown'))}</span>
             </div>
           </td>
           <td>
@@ -1816,7 +1725,7 @@
       if (event.key !== 'Tab') {
         return;
       }
-      const focusable = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', el.deviceDrawer)
+      const focusable = $$('summary, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', el.deviceDrawer)
         .filter((node) => !node.disabled && node.offsetParent !== null);
       if (!focusable.length) {
         return;
@@ -1907,45 +1816,65 @@
       detailRow('Class', classLabel(device.deviceClass))
     ].join('');
 
+    const summaryRows = [
+      detailRow('Manufacturer', compactText(device.manufacturer, 'Unknown')),
+      detailRow('Class', classLabel(device.deviceClass)),
+      detailRow('Driver', compactText(device.driverVersion, device.missingDriver ? 'No driver installed' : 'Unknown version')),
+      detailRow('Signed', device.isSigned === true ? 'Yes' : device.isSigned === false ? 'No' : 'Unknown')
+    ].join('');
+
     el.drawerContent.innerHTML = `
       <div class="notice ${health.kind === 'ok' ? 'notice-success' : health.kind === 'warning' ? 'notice-warning' : 'notice-danger'}">
         ${iconUse(health.kind === 'ok' ? 'check' : 'warning')}
         <div>
           <strong>${escapeHtml(health.label)}</strong>
-          <p>${health.kind === 'ok' ? 'No blocking problem was reported by the last scan.' : 'Verify identifiers and provenance before taking action on this device.'}</p>
+          <p>${health.kind === 'ok' ? 'Windows did not report a blocking problem for this device.' : 'Review this device carefully before changing anything.'}</p>
         </div>
       </div>
 
-      <section class="detail-section">
-        <h3>Identity</h3>
-        <dl class="detail-grid">
-          ${detailRow('Instance ID', compactText(device.instanceId, 'Not reported'), true)}
-          ${detailRow('Device key', compactText(device.key, 'Not reported'), true)}
-        </dl>
+      <section class="detail-section detail-section--summary">
+        <h3>Summary</h3>
+        <dl class="detail-grid detail-grid--summary">${summaryRows}</dl>
       </section>
 
-      <section class="detail-section">
-        <h3>Status</h3>
-        <dl class="detail-grid">${statusRows}</dl>
-      </section>
-
-      <section class="detail-section">
-        <h3>Driver provenance</h3>
-        <dl class="detail-grid">${driverRows}</dl>
-      </section>
-
-      ${idList('Hardware IDs', device.hardwareIds)}
-      ${idList('Compatible IDs', device.compatibleIds)}
-
-      <section class="detail-section">
-        <h3>Next safe actions</h3>
-        <p class="text-muted">Catalog lookup is read-only. Update scans provide evidence; they do not install drivers.</p>
+      <section class="detail-section detail-section--actions">
+        <h3>What you can do</h3>
         <div class="inline-actions">
-          <button class="button button-secondary" type="button" data-drawer-action="catalog">Search catalog</button>
-          <button class="button button-secondary" type="button" data-drawer-action="updates">Scan vendor updates</button>
+          <button class="button button-secondary" type="button" data-drawer-action="catalog">Look up driver</button>
+          <button class="button button-primary" type="button" data-drawer-action="updates">Check updates</button>
           <button class="button button-secondary" type="button" data-drawer-action="rollback" ${device.missingDriver ? 'disabled' : ''}>Prepare rollback</button>
         </div>
+        <p class="text-muted">These actions only look up information or prepare a guarded recovery step. Nothing is installed automatically.</p>
       </section>
+
+      <details class="technical-details">
+        <summary>
+          <span>Technical details</span>
+          <small>Advanced diagnostics</small>
+        </summary>
+        <div class="technical-details-body">
+          <section class="detail-section">
+            <h3>Identity</h3>
+            <dl class="detail-grid">
+              ${detailRow('Instance ID', compactText(device.instanceId, 'Not reported'), true)}
+              ${detailRow('Device key', compactText(device.key, 'Not reported'), true)}
+            </dl>
+          </section>
+
+          <section class="detail-section">
+            <h3>Status</h3>
+            <dl class="detail-grid">${statusRows}</dl>
+          </section>
+
+          <section class="detail-section">
+            <h3>Driver provenance</h3>
+            <dl class="detail-grid">${driverRows}</dl>
+          </section>
+
+          ${idList('Hardware IDs', device.hardwareIds)}
+          ${idList('Compatible IDs', device.compatibleIds)}
+        </div>
+      </details>
     `;
   }
 
@@ -2107,11 +2036,11 @@
 
     const summary = state.updateResult.summary;
     el.updateSummary.innerHTML = [
-      metricCard({ label: 'Offers evaluated', value: String(summary.total), detail: 'Catalog candidates, not instructions', tone: '' }),
+      metricCard({ label: 'Matches checked', value: String(summary.total), detail: 'Possible matches, not instructions', tone: '' }),
       metricCard({ label: 'Updates available', value: String(summary.updatesAvailable), detail: 'Comparable newer versions', tone: summary.updatesAvailable ? 'warning' : 'good' }),
       metricCard({ label: 'Up to date', value: String(summary.upToDate), detail: 'Comparable versions matched', tone: 'good' }),
-      metricCard({ label: 'Review required', value: String(summary.reviewRequired), detail: 'Low evidence or unknown comparison', tone: summary.reviewRequired ? 'warning' : 'good' }),
-      metricCard({ label: 'High confidence', value: String(summary.highConfidence), detail: 'Strong IDs and platform evidence', tone: 'good' })
+      metricCard({ label: 'Review required', value: String(summary.reviewRequired), detail: 'Weak match or unknown comparison', tone: summary.reviewRequired ? 'warning' : 'good' }),
+      metricCard({ label: 'High confidence', value: String(summary.highConfidence), detail: 'Strong device and system match', tone: 'good' })
     ].join('');
   }
 
@@ -2121,7 +2050,7 @@
       return;
     }
 
-    const notices = state.updateResult.notices.map((notice) => noticeHtml('info', 'Catalog notice', notice));
+    const notices = state.updateResult.notices.map((notice) => noticeHtml('info', 'Update source note', notice));
     const errors = state.updateResult.errors.map((providerError) => {
       const provider = compactText(providerError && (providerError.provider || providerError.name), 'Provider');
       const message = compactText(providerError && (providerError.message || providerError.error), 'Provider returned an unknown error.');
@@ -2132,12 +2061,12 @@
 
   function confidenceBand(confidence) {
     if (confidence >= 80) {
-      return { key: 'high', label: 'High confidence', copy: 'Strong identifier and platform evidence. Still verify warnings before action.' };
+      return { key: 'high', label: 'High confidence', copy: 'Strong match. Still review warnings before downloading.' };
     }
     if (confidence >= 55) {
-      return { key: 'medium', label: 'Review recommended', copy: 'Some evidence matches, but at least one applicability factor is weak or missing.' };
+      return { key: 'medium', label: 'Review recommended', copy: 'Some details match, but important confirmation is missing.' };
     }
-    return { key: 'low', label: 'Low confidence', copy: 'Insufficient proof of applicability. Do not treat this package as correct for the device.' };
+    return { key: 'low', label: 'Low confidence', copy: 'Weak match. Do not use this package unless you verify it manually.' };
   }
 
   function comparisonLabel(comparison) {
@@ -2151,22 +2080,22 @@
 
   function renderOffers() {
     if (state.updatesLoading) {
-      el.offersList.innerHTML = loadingBlock('Evaluating vendor catalogs');
+      el.offersList.innerHTML = loadingBlock('Checking vendor sources');
       return;
     }
 
     if (state.updatesError) {
-      el.offersList.innerHTML = stateBlock('error', 'Offers unavailable', 'The vendor scan failed, so no catalog evidence can be shown.', '<button class="button button-secondary" type="button" data-action="scan-updates">Retry scan</button>');
+      el.offersList.innerHTML = stateBlock('error', 'Offers unavailable', 'The vendor scan failed, so no driver matches can be shown.', '<button class="button button-secondary" type="button" data-action="scan-updates">Retry scan</button>');
       return;
     }
 
     if (!state.updateResult) {
-      el.offersList.innerHTML = stateBlock('empty', 'No vendor scan yet', 'Scan vendor catalogs to compare evidence with installed drivers.', '<button class="button button-primary" type="button" data-action="scan-updates">Scan vendor updates</button>');
+      el.offersList.innerHTML = stateBlock('empty', 'No vendor scan yet', 'Scan vendor sources to compare available drivers with installed versions.', '<button class="button button-primary" type="button" data-action="scan-updates">Scan vendor updates</button>');
       return;
     }
 
     if (!state.updateResult.offers.length) {
-      el.offersList.innerHTML = stateBlock('empty', 'No offers found', 'Supported catalogs returned no candidate packages for this scan.');
+      el.offersList.innerHTML = stateBlock('empty', 'No offers found', 'Supported vendor sources returned no candidates for this scan.');
       return;
     }
 
@@ -2178,7 +2107,7 @@
     const busy = state.offerBusy.has(offer.id);
     const genericEvidence = /generic|universal|aggregat|collection/i.test(`${offer.sourceKind} ${offer.title} ${offer.provider}`);
     const needsApplicabilityCallout = genericEvidence || offer.confidence < 55 || offer.comparison === 'unknown';
-    const whqlText = offer.whql === true ? 'WHQL signed' : offer.whql === false ? 'Not WHQL' : 'WHQL unknown';
+    const whqlText = offer.whql === true ? 'Microsoft certified' : offer.whql === false ? 'Not Microsoft certified' : 'Certification unknown';
     const release = offer.releaseDate ? formatDate(offer.releaseDate) : 'No release date';
     const reasonList = asArray(offer.reasons);
     const reasons = reasonList.length ? reasonList : ['No applicability reasons were supplied by the provider.'];
@@ -2200,9 +2129,7 @@
               <span class="meta-chip">Installed <strong>${escapeHtml(offer.installedVersion || 'none / unknown')}</strong></span>
               <span class="meta-chip">${escapeHtml(release)}</span>
               <span class="meta-chip">${escapeHtml(whqlText)}</span>
-              <span class="meta-chip">${escapeHtml(offer.channel)}</span>
-              <span class="meta-chip">${escapeHtml(offer.size || 'Size unknown')}</span>
-              <span class="meta-chip">${offer.hash ? 'Hash reported' : 'Hash unavailable'}</span>
+              <span class="meta-chip">${offer.hash ? 'Checksum reported' : 'Checksum missing'}</span>
               <span class="meta-chip">${escapeHtml(offer.provider)}</span>
             </div>
           </div>
@@ -2213,29 +2140,35 @@
               <span class="confidence-value">${offer.confidence}%</span>
             </header>
             <meter class="confidence-meter" min="0" max="100" low="55" high="80" optimum="100" value="${offer.confidence}" aria-label="Confidence ${offer.confidence} percent">${offer.confidence}%</meter>
-            <p class="confidence-copy">${escapeHtml(band.copy)} Applicability score: ${offer.applicabilityScore}%.</p>
+            <p class="confidence-copy">${escapeHtml(band.copy)}</p>
           </div>
         </div>
 
-        ${needsApplicabilityCallout ? `<div class="applicability-callout"><strong>Applicability is not proven.</strong> ${genericEvidence ? 'This appears broad or generic.' : 'Evidence is incomplete.'} Verify exact hardware IDs, subsystem IDs, operating system target, and publisher before using it.</div>` : ''}
+        ${needsApplicabilityCallout ? `<div class="applicability-callout"><strong>This match is not proven.</strong> ${genericEvidence ? 'It appears broad or generic.' : 'Important details are missing.'} Check the device, publisher, and Windows version carefully before using it.${warnings.length ? ' Provider warnings are included in the match details.' : ''}</div>` : warnings.length ? '<div class="applicability-callout"><strong>Provider warning reported.</strong> Open the match details and review the warning before downloading.</div>' : ''}
 
-        <div class="evidence-grid">
-          <section class="evidence-box">
-            <h5>Reasons for match</h5>
-            <ul>${reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
-          </section>
-          <section class="evidence-box ${warnings.length ? 'evidence-box--warnings' : ''}">
-            <h5>Warnings</h5>
-            ${warnings.length ? `<ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>` : '<p class="text-muted">No provider warnings were reported.</p>'}
-          </section>
-        </div>
+        <details class="technical-details offer-technical">
+          <summary>
+            <span>Why this matched</span>
+            <small>Match details and warnings</small>
+          </summary>
+          <div class="evidence-grid">
+            <section class="evidence-box">
+              <h5>Why it matched</h5>
+              <ul>${reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
+            </section>
+            <section class="evidence-box ${warnings.length ? 'evidence-box--warnings' : ''}">
+              <h5>Warnings</h5>
+              ${warnings.length ? `<ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>` : '<p class="text-muted">No provider warnings were reported.</p>'}
+            </section>
+          </div>
+        </details>
 
         <div class="offer-actions">
           <button class="button button-secondary" type="button" data-offer-action="details" data-offer-id="${escapeAttribute(offer.id)}" ${offer.detailsUrl ? '' : 'disabled'}>
             ${iconUse('external')}<span>Open details</span>
           </button>
           <button class="button button-secondary" type="button" data-offer-action="catalog" data-offer-id="${escapeAttribute(offer.id)}">
-            ${iconUse('search')}<span>Search catalog</span>
+            ${iconUse('search')}<span>Look up driver</span>
           </button>
           <button class="button ${offer.confidence < 55 ? 'button-danger' : 'button-primary'}" type="button" data-offer-action="download" data-offer-id="${escapeAttribute(offer.id)}" ${busy || !offer.downloadUrl ? 'disabled' : ''} ${offer.downloadUrl ? '' : 'title="No direct vendor download metadata is available"'}>
             ${iconUse('download')}<span>${busy ? 'Downloading…' : !offer.downloadUrl ? 'No direct download' : offer.confidence < 55 ? 'Download after review' : 'Download package'}</span>
@@ -2359,7 +2292,7 @@
     }
 
     el.windowsUpdateResults.innerHTML = `
-      <p class="text-muted">Last checked ${escapeHtml(formatDateTime(state.windowsResult.scannedAt))}. These results are not vendor-catalog evidence.</p>
+      <p class="text-muted">Last checked ${escapeHtml(formatDateTime(state.windowsResult.scannedAt))}. These results come from Microsoft rather than device makers.</p>
       <div class="windows-list">
         ${updates.map((update) => `
           <article class="windows-update-item">
@@ -2422,7 +2355,7 @@
 
   function renderBackupLog() {
     if (!state.backupLog.length) {
-      el.backupActionLog.innerHTML = stateBlock('empty', 'No servicing actions yet', 'Backup, restore point, and INF servicing results will be recorded here.');
+      el.backupActionLog.innerHTML = stateBlock('empty', 'No recovery actions yet', 'Backup, restore point, and manual install results will be recorded here.');
       return;
     }
 
@@ -2579,15 +2512,7 @@
     const hasDevice = Boolean(state.rollback.deviceKey);
     const confirmationMatches = state.rollback.confirmation === 'ROLLBACK';
     el.rollbackDriverButton.disabled = !hasDevice || !confirmationMatches || state.rollback.busy;
-    if (!state.scan) {
-      el.rollbackDriverButton.textContent = 'Scan required';
-    } else if (!hasDevice) {
-      el.rollbackDriverButton.textContent = 'Choose device';
-    } else if (!confirmationMatches) {
-      el.rollbackDriverButton.textContent = 'Type ROLLBACK';
-    } else {
-      el.rollbackDriverButton.textContent = state.rollback.busy ? 'Rolling back…' : 'Rollback driver';
-    }
+    el.rollbackDriverButton.textContent = state.rollback.busy ? 'Rolling back…' : 'Rollback driver';
   }
 
   async function rollbackDriver() {
@@ -2674,13 +2599,7 @@
     const canInstall = Boolean(state.install.infPath) && confirmationMatches && !state.install.busy;
     el.installInfButton.disabled = !canInstall;
 
-    if (!state.install.infPath) {
-      el.installInfButton.textContent = 'Install INF';
-    } else if (!confirmationMatches) {
-      el.installInfButton.textContent = 'Type INSTALL';
-    } else {
-      el.installInfButton.textContent = state.install.stageOnly ? 'Stage INF' : 'Install INF';
-    }
+    el.installInfButton.textContent = state.install.stageOnly ? 'Stage INF' : 'Install INF';
   }
 
   async function installInf() {
@@ -3073,6 +2992,10 @@
 
     const requestedPage = window.location.hash ? window.location.hash.replace('#', '') : 'overview';
     navigateTo(document.getElementById(`page-${requestedPage}`) ? requestedPage : 'overview', false);
+    window.addEventListener('hashchange', () => {
+      const page = window.location.hash.replace('#', '') || 'overview';
+      navigateTo(document.getElementById(`page-${page}`) ? page : 'overview', false);
+    });
 
     await Promise.all([
       loadSettings(false),

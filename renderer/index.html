@@ -70,10 +70,10 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Primary">
       <div class="brand" aria-label="DriverTrove">
-        <div class="brand-mark" aria-hidden="true">DT</div>
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
         <div class="brand-copy">
           <span class="brand-name">DriverTrove</span>
-          <span class="brand-subtitle">Technician console</span>
+          <span class="brand-subtitle">Safe driver updates</span>
         </div>
       </div>
 
@@ -92,15 +92,7 @@
         </button>
         <button class="nav-item" type="button" data-page="backup">
           <svg aria-hidden="true"><use href="#icon-backup"></use></svg>
-          <span>Backup &amp; Restore</span>
-        </button>
-        <button class="nav-item" type="button" data-page="report">
-          <svg aria-hidden="true"><use href="#icon-report"></use></svg>
-          <span>Offline report</span>
-        </button>
-        <button class="nav-item" type="button" data-page="activity">
-          <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
-          <span>Activity</span>
+          <span>Recovery</span>
         </button>
         <button class="nav-item" type="button" data-page="settings">
           <svg aria-hidden="true"><use href="#icon-settings"></use></svg>
@@ -122,14 +114,9 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-title">
-          <p class="eyebrow">Driver servicing workspace</p>
           <h1 id="pageTitle">Overview</h1>
         </div>
         <div class="topbar-actions">
-          <button class="button button-secondary" type="button" id="refreshActivityButton" title="Refresh activity">
-            <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
-            <span>Refresh</span>
-          </button>
           <button class="button button-primary" type="button" id="globalScanButton">
             <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
             <span>Scan system</span>
@@ -141,8 +128,8 @@
         <section class="page" id="page-overview" data-title="Overview" aria-labelledby="overviewHeading">
           <div class="page-heading">
             <div>
-              <h2 id="overviewHeading">System overview</h2>
-              <p>Inspect the machine before changing any driver. DriverTrove reports evidence first and never treats a generic package as automatically correct.</p>
+              <h2 id="overviewHeading">Overview</h2>
+              <p>A read-only snapshot of this PC. Scan first; change nothing until you understand what is installed.</p>
             </div>
             <output class="last-scan" id="lastScanOutput" aria-live="polite">No scan has run yet</output>
           </div>
@@ -150,20 +137,6 @@
           <div id="overviewStatusRegion" aria-live="polite"></div>
 
           <div class="metric-grid" id="overviewMetrics" aria-label="System scan summary"></div>
-
-          <section class="panel topology-panel" aria-labelledby="topologyHeading">
-            <div class="panel-header">
-              <div>
-                <p class="eyebrow">Hardware topology</p>
-                <h3 id="topologyHeading">Class rail</h3>
-              </div>
-              <span class="panel-hint">Signal cyan indicates enumeration, amber indicates review, red indicates a problem device.</span>
-            </div>
-            <div class="topology-scroll" tabindex="0" aria-label="Scrollable hardware class topology">
-              <div id="topologyMount"></div>
-            </div>
-            <ul class="topology-legend" id="topologyLegend" aria-label="Hardware class counts"></ul>
-          </section>
 
           <div class="content-grid content-grid--two">
             <section class="panel" aria-labelledby="scanWarningsHeading">
@@ -193,7 +166,7 @@
           <div class="page-heading">
             <div>
               <h2 id="devicesHeading">Devices</h2>
-              <p>Inventory devices, inspect hardware identifiers, and verify driver provenance before considering an update.</p>
+              <p>Find a device, check its health, then inspect only the details you need.</p>
             </div>
           </div>
 
@@ -204,7 +177,7 @@
               <label for="deviceSearch">Search devices</label>
               <div class="input-shell">
                 <svg aria-hidden="true"><use href="#icon-search"></use></svg>
-                <input id="deviceSearch" type="search" autocomplete="off" placeholder="Name, manufacturer, hardware ID, INF…">
+                <input id="deviceSearch" type="search" autocomplete="off" placeholder="Name, manufacturer, driver…">
               </div>
             </div>
             <div class="field">
@@ -256,35 +229,27 @@
           <div class="page-heading">
             <div>
               <h2 id="updatesHeading">Updates</h2>
-              <p>Compare catalog evidence with installed drivers. Confidence is shown because similar names and generic packages are not proof of applicability.</p>
+              <p>Check for newer drivers and review confidence before downloading anything.</p>
             </div>
           </div>
 
-          <div class="scan-action-grid">
-            <section class="panel scan-action-card" aria-labelledby="vendorScanHeading">
-              <div>
-                <p class="eyebrow">Vendor catalogs</p>
-                <h3 id="vendorScanHeading">Vendor update scan</h3>
-                <p>Query supported OEM and hardware catalogs, then rank offers by hardware IDs, system match, operating system, architecture, and signing evidence.</p>
-              </div>
+          <section class="panel scan-actions-panel" aria-labelledby="driverScanHeading">
+            <div class="scan-action-copy">
+              <p class="eyebrow">Scan sources</p>
+              <h3 id="driverScanHeading">Check for driver updates</h3>
+              <p>Compare device makers’ driver sources with what is installed. Windows Update stays separate so every recommendation has a clear source.</p>
+            </div>
+            <div class="scan-action-buttons">
               <button class="button button-primary" type="button" id="scanUpdatesButton">
                 <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
                 <span>Scan vendor updates</span>
               </button>
-            </section>
-
-            <section class="panel scan-action-card" aria-labelledby="windowsScanHeading">
-              <div>
-                <p class="eyebrow">Microsoft</p>
-                <h3 id="windowsScanHeading">Windows Update scan</h3>
-                <p>Check Windows Update for driver updates. Results are displayed separately so the source of every recommendation remains clear.</p>
-              </div>
               <button class="button button-secondary" type="button" id="scanWindowsUpdatesButton">
                 <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
                 <span>Scan Windows Update</span>
               </button>
-            </section>
-          </div>
+            </div>
+          </section>
 
           <div id="updateStatusRegion" aria-live="polite"></div>
           <div class="metric-grid metric-grid--compact" id="updateSummary" aria-label="Update scan summary"></div>
@@ -292,7 +257,7 @@
           <section class="panel" aria-labelledby="offersHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Evidence review</p>
+                <p class="eyebrow">Review</p>
                 <h3 id="offersHeading">Vendor offers</h3>
               </div>
               <span class="panel-hint">Review reasons and warnings before downloading anything.</span>
@@ -312,11 +277,11 @@
           </section>
         </section>
 
-        <section class="page" id="page-backup" data-title="Backup &amp; Restore" aria-labelledby="backupHeading" hidden>
+        <section class="page" id="page-backup" data-title="Recovery" aria-labelledby="backupHeading" hidden>
           <div class="page-heading">
             <div>
-              <h2 id="backupHeading">Backup &amp; Restore</h2>
-              <p>Create rollback material before installing drivers. A restore point and exported driver backup are separate layers of protection.</p>
+              <h2 id="backupHeading">Recovery</h2>
+              <p>Create safety backups before changing drivers, and roll back only when necessary.</p>
             </div>
           </div>
 
@@ -346,7 +311,7 @@
                   <h3 id="restorePointHeading">System restore point</h3>
                 </div>
               </div>
-              <p class="safety-copy">Create a Windows restore point before servicing. This does not replace a driver backup.</p>
+              <p class="safety-copy">Create a Windows restore point before changing drivers. This does not replace a driver backup.</p>
               <div class="button-row">
                 <button class="button button-secondary" type="button" id="createRestorePointButton">
                   <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
@@ -360,7 +325,7 @@
             <div class="panel-header">
               <div>
                 <p class="eyebrow">Recovery</p>
-                <h3 id="rollbackHeading">Native driver rollback</h3>
+                <h3 id="rollbackHeading">Roll back a driver</h3>
               </div>
               <span class="risk-badge">Typed confirmation required</span>
             </div>
@@ -368,7 +333,7 @@
               <svg aria-hidden="true"><use href="#icon-warning"></use></svg>
               <div>
                 <strong>Rollback is limited by Windows.</strong>
-                <p>Windows keeps at most one previous driver package per device and may report that rollback is unavailable. DriverTrove uses the documented DiRollbackDriver API without forced operations and requires a scan from the last 30 minutes.</p>
+                <p>Windows keeps at most one previous driver for each device, so rollback may be unavailable. DriverTrove uses Windows’ safe rollback method and requires a scan from the last 30 minutes.</p>
               </div>
             </div>
             <div class="install-grid">
@@ -391,6 +356,11 @@
             </div>
           </section>
 
+          <details class="advanced-disclosure">
+            <summary>
+              <span>Advanced manual install</span>
+              <small>Only for a driver package you already trust</small>
+            </summary>
           <section class="panel install-panel" aria-labelledby="infInstallHeading">
             <div class="panel-header">
               <div>
@@ -411,7 +381,7 @@
               <svg aria-hidden="true"><use href="#icon-info"></use></svg>
               <div>
                 <strong>Safe mode is enabled.</strong>
-                <p>The servicing service requires a successful driver export backup within the last 24 hours before manual INF operations. Staging remains the safer default.</p>
+                <p>Safe mode requires a successful driver backup within the last 24 hours before manual installs. Staging remains the safer default.</p>
               </div>
             </div>
 
@@ -443,12 +413,13 @@
               </div>
             </div>
           </section>
+          </details>
 
           <section class="panel" aria-labelledby="backupResultsHeading">
             <div class="panel-header">
               <div>
                 <p class="eyebrow">Results</p>
-                <h3 id="backupResultsHeading">Servicing log</h3>
+                <h3 id="backupResultsHeading">Recovery log</h3>
               </div>
             </div>
             <div id="backupActionLog" aria-live="polite"></div>
@@ -459,7 +430,7 @@
           <div class="page-heading">
             <div>
               <h2 id="reportHeading">Offline report</h2>
-              <p>Export a portable record of scan evidence, hardware identifiers, warnings, and system context for review without a network connection.</p>
+              <p>Save a portable snapshot for offline review or technician handoff.</p>
             </div>
           </div>
 
@@ -483,7 +454,7 @@
             <div class="export-grid">
               <button class="export-card" type="button" data-export-format="json">
                 <span class="export-format">JSON</span>
-                <strong>Structured evidence</strong>
+                <strong>Structured data</strong>
                 <small>Best for tooling, diffing, and archival.</small>
               </button>
               <button class="export-card" type="button" data-export-format="csv">
@@ -505,7 +476,7 @@
           <div class="page-heading">
             <div>
               <h2 id="activityHeading">Activity</h2>
-              <p>Audit local scans, exports, downloads, backups, and servicing actions.</p>
+              <p>A local record of scans, exports, downloads, and recovery actions.</p>
             </div>
             <div class="button-row">
               <select id="activityFilter" aria-label="Filter activity">
@@ -530,7 +501,7 @@
           <div class="page-heading">
             <div>
               <h2 id="settingsHeading">Settings</h2>
-              <p>Control conservative servicing behavior. Changes are saved through the local DriverTrove bridge.</p>
+              <p>Keep DriverTrove conservative by default. Changes save locally.</p>
             </div>
           </div>
 
@@ -548,14 +519,14 @@
                 <label class="setting-row" for="settingSafeMode">
                   <span>
                     <strong>Safe mode</strong>
-                    <small>Require a recent driver export backup before manual INF servicing.</small>
+                    <small>Require a recent driver backup before advanced manual installs.</small>
                   </span>
                   <input id="settingSafeMode" type="checkbox" data-setting="safeMode">
                 </label>
                 <label class="setting-row" for="settingIncludeMicrosoft">
                   <span>
                     <strong>Include Microsoft-inbox drivers</strong>
-                    <small>Evaluate devices currently using Microsoft drivers when checking vendor catalogs.</small>
+                    <small>Also check devices currently using Microsoft drivers.</small>
                   </span>
                   <input id="settingIncludeMicrosoft" type="checkbox" data-setting="includeMicrosoftDrivers">
                 </label>
@@ -580,15 +551,19 @@
             </section>
           </div>
 
-          <section class="panel" aria-labelledby="aboutSafetyHeading">
+          <section class="panel tools-panel" aria-labelledby="toolsHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Policy</p>
-                <h3 id="aboutSafetyHeading">Conservative applicability</h3>
+                <p class="eyebrow">Tools</p>
+                <h3 id="toolsHeading">Reports and history</h3>
               </div>
             </div>
-            <p class="safety-copy">DriverTrove separates evidence from action. Exact hardware IDs, subsystem IDs, operating system targets, architecture, WHQL status, and OEM system matching increase confidence. Generic vendor packages remain review items even when they appear newer.</p>
+            <div class="button-row">
+              <button class="button button-secondary" type="button" data-nav-target="report">Offline report</button>
+              <button class="button button-secondary" type="button" data-nav-target="activity">Activity history</button>
+            </div>
           </section>
+
         </section>
       </main>
     </div>
