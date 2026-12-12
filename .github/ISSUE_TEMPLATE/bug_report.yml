@@ -1,0 +1,39 @@
+name: Bug report
+description: Report incorrect scan results, UI failures, provider errors, or safety problems
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include hardware IDs, serial numbers, or full report files unless you are comfortable publishing them. Redact anything sensitive.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the expected behavior and what DriverTrove did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Numbered steps are most useful. State whether the app was run as administrator.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DriverTrove version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Windows and hardware context
+      description: Windows version/build, device manufacturer/model, relevant device class, and provider involved.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste concise errors. Do not paste secrets, serial numbers, access tokens, or complete unredacted hardware reports.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packages count="4">
+  <package>
+    <location>https://download.lenovo.com/pccbbs/mobiles/n23a201w_2_.xml</location>
+    <category>Audio</category>
+    <oslangs></oslangs>
+    <checksum type="sha256">b6bc0afcb5ac845bfcc64f9ea5b84a13f08a280c93cbe0db2e8e66c2cee0a35b</checksum>
+  </package>
+  <package>
+    <location>https://download.lenovo.com/pccbbs/mobiles/n1mwe10w_2_.xml</location>
+    <category>Networking Wireless LAN</category>
+    <oslangs></oslangs>
+    <checksum type="sha256">5d151be400165d7a7bf2b3f96b658fb8dd06135b88e6cb55b15fea8ece885c3c</checksum>
+  </package>
+  <package>
+    <location>https://download.lenovo.com/pccbbs/mobiles/n1cab02w_2_.xml</location>
+    <category>Chipset</category>
+    <oslangs></oslangs>
+    <checksum type="sha256">ac7b91923e719934dd78f97925cc22143dbaac98928749f7fa9a061299bcf66d</checksum>
+  </package>
+  <package>
+    <location>https://download.lenovo.com/pccbbs/mobiles/tampered_2_.xml</location>
+    <category>Audio</category>
+    <oslangs></oslangs>
+    <checksum type="sha256">0000000000000000000000000000000000000000000000000000000000000000</checksum>
+  </package>
+</packages>

@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DriverTrove</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-overview" viewBox="0 0 24 24">
+        <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/>
+      </symbol>
+      <symbol id="icon-devices" viewBox="0 0 24 24">
+        <path d="M8 3h8v4h3v10h-3v4H8v-4H5V7h3zM9 7v10h6V7z"/>
+      </symbol>
+      <symbol id="icon-updates" viewBox="0 0 24 24">
+        <path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17h14v4H5z"/>
+      </symbol>
+      <symbol id="icon-backup" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5c0 4.4 2.8 8.4 7 10 4.2-1.6 7-5.6 7-10V6zM8.5 12l2.2 2.2 4.8-5"/>
+      </symbol>
+      <symbol id="icon-report" viewBox="0 0 24 24">
+        <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7M9 8h2"/>
+      </symbol>
+      <symbol id="icon-activity" viewBox="0 0 24 24">
+        <path d="M3 12h4l2.5-6 4 12L16 12h5"/>
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M12 8.7A3.3 3.3 0 1 0 12 15.3 3.3 3.3 0 0 0 12 8.7ZM4.5 13.8v-3.6l2.4-.4.6-1.5-1.3-2.1 2.6-2.6 2.1 1.3 1.5-.6.4-2.4h3.6l.4 2.4 1.5.6 2.1-1.3 2.6 2.6-1.3 2.1.6 1.5 2.4.4v3.6l-2.4.4-.6 1.5 1.3 2.1-2.6 2.6-2.1-1.3-1.5.6-.4 2.4h-3.6l-.4-2.4-1.5-.6-2.1 1.3-2.6-2.6 1.3-2.1-.6-1.5z"/>
+      </symbol>
+      <symbol id="icon-scan" viewBox="0 0 24 24">
+        <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm5.4 11.9L21 21"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M9 5H5v14h14v-4M14 4h6v6M20 4 11 13"/>
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"/>
+      </symbol>
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="M12 3 2.5 20h19zM12 9v5m0 3v.5"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m4.5 12.5 5 5L19.5 7"/>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24">
+        <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 5v.5m0 3v6"/>
+      </symbol>
+      <symbol id="icon-folder" viewBox="0 0 24 24">
+        <path d="M3 6h7l2 2h9v11H3zM3 9h18"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5c0 4.4 2.8 8.4 7 10 4.2-1.6 7-5.6 7-10V6z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand" aria-label="DriverTrove">
+        <div class="brand-mark" aria-hidden="true">DT</div>
+        <div class="brand-copy">
+          <span class="brand-name">DriverTrove</span>
+          <span class="brand-subtitle">Technician console</span>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="DriverTrove sections">
+        <button class="nav-item is-active" type="button" data-page="overview" aria-current="page">
+          <svg aria-hidden="true"><use href="#icon-overview"></use></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" type="button" data-page="devices">
+          <svg aria-hidden="true"><use href="#icon-devices"></use></svg>
+          <span>Devices</span>
+        </button>
+        <button class="nav-item" type="button" data-page="updates">
+          <svg aria-hidden="true"><use href="#icon-updates"></use></svg>
+          <span>Updates</span>
+        </button>
+        <button class="nav-item" type="button" data-page="backup">
+          <svg aria-hidden="true"><use href="#icon-backup"></use></svg>
+          <span>Backup &amp; Restore</span>
+        </button>
+        <button class="nav-item" type="button" data-page="report">
+          <svg aria-hidden="true"><use href="#icon-report"></use></svg>
+          <span>Offline report</span>
+        </button>
+        <button class="nav-item" type="button" data-page="activity">
+          <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
+          <span>Activity</span>
+        </button>
+        <button class="nav-item" type="button" data-page="settings">
+          <svg aria-hidden="true"><use href="#icon-settings"></use></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-card" id="connectionCard">
+          <span class="status-dot status-dot--muted" id="connectionDot" aria-hidden="true"></span>
+          <div>
+            <strong id="connectionLabel">Checking bridge</strong>
+            <span id="connectionDetail">Preparing local interface</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <p class="eyebrow">Driver servicing workspace</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-secondary" type="button" id="refreshActivityButton" title="Refresh activity">
+            <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
+            <span>Refresh</span>
+          </button>
+          <button class="button button-primary" type="button" id="globalScanButton">
+            <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
+            <span>Scan system</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content" tabindex="-1">
+        <section class="page" id="page-overview" data-title="Overview" aria-labelledby="overviewHeading">
+          <div class="page-heading">
+            <div>
+              <h2 id="overviewHeading">System overview</h2>
+              <p>Inspect the machine before changing any driver. DriverTrove reports evidence first and never treats a generic package as automatically correct.</p>
+            </div>
+            <output class="last-scan" id="lastScanOutput" aria-live="polite">No scan has run yet</output>
+          </div>
+
+          <div id="overviewStatusRegion" aria-live="polite"></div>
+
+          <div class="metric-grid" id="overviewMetrics" aria-label="System scan summary"></div>
+
+          <section class="panel topology-panel" aria-labelledby="topologyHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Hardware topology</p>
+                <h3 id="topologyHeading">Class rail</h3>
+              </div>
+              <span class="panel-hint">Signal cyan indicates enumeration, amber indicates review, red indicates a problem device.</span>
+            </div>
+            <div class="topology-scroll" tabindex="0" aria-label="Scrollable hardware class topology">
+              <div id="topologyMount"></div>
+            </div>
+            <ul class="topology-legend" id="topologyLegend" aria-label="Hardware class counts"></ul>
+          </section>
+
+          <div class="content-grid content-grid--two">
+            <section class="panel" aria-labelledby="scanWarningsHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Safety notes</p>
+                  <h3 id="scanWarningsHeading">Scan warnings</h3>
+                </div>
+              </div>
+              <div id="overviewWarnings"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="recentActivityHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Audit trail</p>
+                  <h3 id="recentActivityHeading">Recent activity</h3>
+                </div>
+                <button class="button button-ghost" type="button" data-nav-target="activity">View all</button>
+              </div>
+              <div id="overviewActivity"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-devices" data-title="Devices" aria-labelledby="devicesHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="devicesHeading">Devices</h2>
+              <p>Inventory devices, inspect hardware identifiers, and verify driver provenance before considering an update.</p>
+            </div>
+          </div>
+
+          <div id="deviceStatusRegion" aria-live="polite"></div>
+
+          <section class="panel filter-panel" aria-label="Device filters">
+            <div class="field field-search">
+              <label for="deviceSearch">Search devices</label>
+              <div class="input-shell">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input id="deviceSearch" type="search" autocomplete="off" placeholder="Name, manufacturer, hardware ID, INF…">
+              </div>
+            </div>
+            <div class="field">
+              <label for="deviceClassFilter">Class</label>
+              <select id="deviceClassFilter">
+                <option value="all">All classes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deviceStatusFilter">Status</label>
+              <select id="deviceStatusFilter">
+                <option value="all">All statuses</option>
+                <option value="problem">Problem devices</option>
+                <option value="missing">Missing driver</option>
+                <option value="unsigned">Unsigned or unknown signer</option>
+                <option value="healthy">Healthy</option>
+              </select>
+            </div>
+            <button class="button button-secondary" type="button" id="clearDeviceFiltersButton">Clear filters</button>
+          </section>
+
+          <section class="panel table-panel" aria-labelledby="deviceInventoryHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Inventory</p>
+                <h3 id="deviceInventoryHeading">Detected hardware</h3>
+              </div>
+              <output class="result-count" id="deviceResultsMeta">0 devices</output>
+            </div>
+            <div class="table-wrap" id="deviceTableWrap">
+              <table class="data-table device-table">
+                <caption class="sr-only">Detected hardware devices</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Device</th>
+                    <th scope="col">Class</th>
+                    <th scope="col">Driver</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="deviceTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="page-updates" data-title="Updates" aria-labelledby="updatesHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="updatesHeading">Updates</h2>
+              <p>Compare catalog evidence with installed drivers. Confidence is shown because similar names and generic packages are not proof of applicability.</p>
+            </div>
+          </div>
+
+          <div class="scan-action-grid">
+            <section class="panel scan-action-card" aria-labelledby="vendorScanHeading">
+              <div>
+                <p class="eyebrow">Vendor catalogs</p>
+                <h3 id="vendorScanHeading">Vendor update scan</h3>
+                <p>Query supported OEM and hardware catalogs, then rank offers by hardware IDs, system match, operating system, architecture, and signing evidence.</p>
+              </div>
+              <button class="button button-primary" type="button" id="scanUpdatesButton">
+                <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
+                <span>Scan vendor updates</span>
+              </button>
+            </section>
+
+            <section class="panel scan-action-card" aria-labelledby="windowsScanHeading">
+              <div>
+                <p class="eyebrow">Microsoft</p>
+                <h3 id="windowsScanHeading">Windows Update scan</h3>
+                <p>Check Windows Update for driver updates. Results are displayed separately so the source of every recommendation remains clear.</p>
+              </div>
+              <button class="button button-secondary" type="button" id="scanWindowsUpdatesButton">
+                <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
+                <span>Scan Windows Update</span>
+              </button>
+            </section>
+          </div>
+
+          <div id="updateStatusRegion" aria-live="polite"></div>
+          <div class="metric-grid metric-grid--compact" id="updateSummary" aria-label="Update scan summary"></div>
+
+          <section class="panel" aria-labelledby="offersHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Evidence review</p>
+                <h3 id="offersHeading">Vendor offers</h3>
+              </div>
+              <span class="panel-hint">Review reasons and warnings before downloading anything.</span>
+            </div>
+            <div id="updateNotices"></div>
+            <div class="offer-list" id="offersList"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="windowsResultsHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Separate channel</p>
+                <h3 id="windowsResultsHeading">Windows Update results</h3>
+              </div>
+            </div>
+            <div id="windowsUpdateResults"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-backup" data-title="Backup &amp; Restore" aria-labelledby="backupHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="backupHeading">Backup &amp; Restore</h2>
+              <p>Create rollback material before installing drivers. A restore point and exported driver backup are separate layers of protection.</p>
+            </div>
+          </div>
+
+          <div class="content-grid content-grid--two">
+            <section class="panel" aria-labelledby="backupLocationHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Preparation</p>
+                  <h3 id="backupLocationHeading">Backup destination</h3>
+                </div>
+              </div>
+              <p class="safety-copy">Choose a folder you can reach if a device stops working. External or secondary storage is preferred.</p>
+              <div class="path-box">
+                <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                <code id="backupDirectoryPath">No backup directory selected</code>
+              </div>
+              <div class="button-row">
+                <button class="button button-secondary" type="button" id="chooseBackupDirButton">Choose directory</button>
+                <button class="button button-primary" type="button" id="createBackupButton">Create driver backup</button>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="restorePointHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Rollback</p>
+                  <h3 id="restorePointHeading">System restore point</h3>
+                </div>
+              </div>
+              <p class="safety-copy">Create a Windows restore point before servicing. This does not replace a driver backup.</p>
+              <div class="button-row">
+                <button class="button button-secondary" type="button" id="createRestorePointButton">
+                  <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+                  <span>Create restore point</span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel rollback-panel" aria-labelledby="rollbackHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Recovery</p>
+                <h3 id="rollbackHeading">Native driver rollback</h3>
+              </div>
+              <span class="risk-badge">Typed confirmation required</span>
+            </div>
+            <div class="notice notice-warning">
+              <svg aria-hidden="true"><use href="#icon-warning"></use></svg>
+              <div>
+                <strong>Rollback is limited by Windows.</strong>
+                <p>Windows keeps at most one previous driver package per device and may report that rollback is unavailable. DriverTrove uses the documented DiRollbackDriver API without forced operations and requires a scan from the last 30 minutes.</p>
+              </div>
+            </div>
+            <div class="install-grid">
+              <div class="field">
+                <label for="rollbackDeviceSelect">Device</label>
+                <select id="rollbackDeviceSelect">
+                  <option value="">Run a system scan first</option>
+                </select>
+                <p class="field-help">Only devices with an installed driver are listed. Run a scan before choosing a device.</p>
+              </div>
+
+              <div class="field">
+                <label for="rollbackConfirmationInput">Type <kbd>ROLLBACK</kbd> to enable rollback</label>
+                <input id="rollbackConfirmationInput" type="text" autocomplete="off" spellcheck="false" placeholder="ROLLBACK">
+              </div>
+
+              <div class="install-actions">
+                <button class="button button-danger" type="button" id="rollbackDriverButton" disabled>Rollback driver</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel install-panel" aria-labelledby="infInstallHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Advanced servicing</p>
+                <h3 id="infInstallHeading">Guarded INF install</h3>
+              </div>
+              <span class="risk-badge">Manual confirmation required</span>
+            </div>
+            <div class="notice notice-warning">
+              <svg aria-hidden="true"><use href="#icon-warning"></use></svg>
+              <div>
+                <strong>Install only a driver you trust.</strong>
+                <p>Check the publisher, hardware IDs, operating system target, and source before continuing. DriverTrove cannot prove that a manually selected INF is correct.</p>
+              </div>
+            </div>
+
+            <div class="notice notice-info" id="safeModeInstallNotice">
+              <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+              <div>
+                <strong>Safe mode is enabled.</strong>
+                <p>The servicing service requires a successful driver export backup within the last 24 hours before manual INF operations. Staging remains the safer default.</p>
+              </div>
+            </div>
+
+            <div class="install-grid">
+              <div class="field">
+                <label for="infPathDisplay">INF file</label>
+                <div class="input-with-button">
+                  <input id="infPathDisplay" type="text" readonly value="" placeholder="No INF selected" aria-describedby="infPathHelp">
+                  <button class="button button-secondary" type="button" id="chooseInfButton">Choose INF</button>
+                </div>
+                <p class="field-help" id="infPathHelp">The file is not modified when selected.</p>
+              </div>
+
+              <label class="check-row" for="stageOnlyInput">
+                <input id="stageOnlyInput" type="checkbox" checked>
+                <span>
+                  <strong>Stage only</strong>
+                  <small>Add the package to the driver store without assigning it to a device.</small>
+                </span>
+              </label>
+
+              <div class="field">
+                <label for="installConfirmationInput">Type <kbd>INSTALL</kbd> to enable the action</label>
+                <input id="installConfirmationInput" type="text" autocomplete="off" spellcheck="false" placeholder="INSTALL">
+              </div>
+
+              <div class="install-actions">
+                <button class="button button-danger" type="button" id="installInfButton" disabled>Install INF</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="backupResultsHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Results</p>
+                <h3 id="backupResultsHeading">Servicing log</h3>
+              </div>
+            </div>
+            <div id="backupActionLog" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-report" data-title="Offline report" aria-labelledby="reportHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="reportHeading">Offline report</h2>
+              <p>Export a portable record of scan evidence, hardware identifiers, warnings, and system context for review without a network connection.</p>
+            </div>
+          </div>
+
+          <section class="panel" aria-labelledby="reportReadinessHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Snapshot</p>
+                <h3 id="reportReadinessHeading">Report readiness</h3>
+              </div>
+            </div>
+            <div id="reportReadiness"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="exportHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Export</p>
+                <h3 id="exportHeading">Choose a format</h3>
+              </div>
+            </div>
+            <div class="export-grid">
+              <button class="export-card" type="button" data-export-format="json">
+                <span class="export-format">JSON</span>
+                <strong>Structured evidence</strong>
+                <small>Best for tooling, diffing, and archival.</small>
+              </button>
+              <button class="export-card" type="button" data-export-format="csv">
+                <span class="export-format">CSV</span>
+                <strong>Device table</strong>
+                <small>Best for spreadsheets and inventory review.</small>
+              </button>
+              <button class="export-card" type="button" data-export-format="html">
+                <span class="export-format">HTML</span>
+                <strong>Readable report</strong>
+                <small>Best for offline sharing with a technician.</small>
+              </button>
+            </div>
+            <div id="exportResults" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-activity" data-title="Activity" aria-labelledby="activityHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="activityHeading">Activity</h2>
+              <p>Audit local scans, exports, downloads, backups, and servicing actions.</p>
+            </div>
+            <div class="button-row">
+              <select id="activityFilter" aria-label="Filter activity">
+                <option value="all">All activity</option>
+                <option value="scan">Scans</option>
+                <option value="update">Updates</option>
+                <option value="backup">Backup and restore</option>
+                <option value="install">Installations</option>
+                <option value="export">Exports</option>
+                <option value="settings">Settings</option>
+              </select>
+              <button class="button button-secondary" type="button" id="reloadActivityButton">Refresh</button>
+            </div>
+          </div>
+          <div id="activityStatusRegion" aria-live="polite"></div>
+          <section class="panel" aria-label="Activity entries">
+            <div class="activity-list" id="activityList"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-settings" data-title="Settings" aria-labelledby="settingsHeading" hidden>
+          <div class="page-heading">
+            <div>
+              <h2 id="settingsHeading">Settings</h2>
+              <p>Control conservative servicing behavior. Changes are saved through the local DriverTrove bridge.</p>
+            </div>
+          </div>
+
+          <div id="settingsStatusRegion" aria-live="polite"></div>
+
+          <div class="content-grid content-grid--two">
+            <section class="panel" aria-labelledby="behaviorHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Behavior</p>
+                  <h3 id="behaviorHeading">Safety preferences</h3>
+                </div>
+              </div>
+              <div class="settings-list" id="settingsList">
+                <label class="setting-row" for="settingSafeMode">
+                  <span>
+                    <strong>Safe mode</strong>
+                    <small>Require a recent driver export backup before manual INF servicing.</small>
+                  </span>
+                  <input id="settingSafeMode" type="checkbox" data-setting="safeMode">
+                </label>
+                <label class="setting-row" for="settingIncludeMicrosoft">
+                  <span>
+                    <strong>Include Microsoft-inbox drivers</strong>
+                    <small>Evaluate devices currently using Microsoft drivers when checking vendor catalogs.</small>
+                  </span>
+                  <input id="settingIncludeMicrosoft" type="checkbox" data-setting="includeMicrosoftDrivers">
+                </label>
+                <label class="setting-row" for="settingScanOnLaunch">
+                  <span>
+                    <strong>Scan on launch</strong>
+                    <small>Enumerate hardware when DriverTrove starts. This is read-only.</small>
+                  </span>
+                  <input id="settingScanOnLaunch" type="checkbox" data-setting="scanOnLaunch">
+                </label>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="environmentHeading">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Runtime</p>
+                  <h3 id="environmentHeading">Environment</h3>
+                </div>
+              </div>
+              <dl class="environment-list" id="environmentList"></dl>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="aboutSafetyHeading">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Policy</p>
+                <h3 id="aboutSafetyHeading">Conservative applicability</h3>
+              </div>
+            </div>
+            <p class="safety-copy">DriverTrove separates evidence from action. Exact hardware IDs, subsystem IDs, operating system targets, architecture, WHQL status, and OEM system matching increase confidence. Generic vendor packages remain review items even when they appear newer.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="device-drawer" id="deviceDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Device detail</p>
+        <h2 id="drawerTitle">Device</h2>
+      </div>
+      <button class="icon-button" type="button" id="closeDrawerButton" aria-label="Close device details">
+        <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="drawer-content" id="drawerContent"></div>
+  </aside>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+  <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
+</body>
+</html>

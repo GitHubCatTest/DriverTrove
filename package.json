@@ -1,0 +1,54 @@
+{
+  "name": "drivertrove",
+  "productName": "DriverTrove",
+  "version": "0.1.0",
+  "description": "Transparent, verified Windows driver management",
+  "main": "main/main.js",
+  "license": "MIT",
+  "author": "DriverTrove contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GitHubCatTest/DriverTrove.git"
+  },
+  "bugs": "https://github.com/GitHubCatTest/DriverTrove/issues",
+  "homepage": "https://github.com/GitHubCatTest/DriverTrove#readme",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start.js",
+    "scan": "node cli/scan.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.drivertrove.app",
+    "productName": "DriverTrove",
+    "files": [
+      "main/**/*",
+      "renderer/**/*",
+      "build/icon.png",
+      "LICENSE",
+      "README.md",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "portable"
+      ],
+      "artifactName": "DriverTrove-${version}-portable.${ext}"
+    },
+    "portable": {
+      "artifactName": "DriverTrove-${version}-portable.${ext}"
+    },
+    "compression": "maximum"
+  }
+}

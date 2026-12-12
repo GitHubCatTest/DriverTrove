@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?pcdDescriptor version="0230"?>
+<Package name="AUDIO_N23A2" id="n23a201w" version="6.0.1.8422" hide="False">
+  <Title default="EN">
+    <Desc id="EN">Realtek High Definition Audio Driver - 10 [64]</Desc>
+  </Title>
+  <DetectVersion type="Inf">
+    <_PnPID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA2264]]></_PnPID>
+    <_PnPID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA225C]]></_PnPID>
+  </DetectVersion>
+  <Summary default="EN" />
+  <Severity type="2" />
+  <Vendor>Lenovo</Vendor>
+  <ExtractCommand>n23a201w.exe /VERYSILENT /DIR=%PACKAGEPATH% /EXTRACT="YES"</ExtractCommand>
+  <ReleaseDate>2018-06-05</ReleaseDate>
+  <DiskSpaceNeeded>460719328</DiskSpaceNeeded>
+  <Reboot type="3" />
+  <Brand type="2" />
+  <PackageType type="2" />
+  <Install rc="0" type="cmd" default="EN">
+    <Cmdline id="EN">%PACKAGEPATH%\setup.exe /s</Cmdline>
+  </Install>
+  <Uninstall />
+  <DetectInstall>
+    <_Driver>
+      <HardwareID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA2264]]></HardwareID>
+      <HardwareID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA225C]]></HardwareID>
+      <Date>2018-04-12</Date>
+      <Version>6.0.1.8422^</Version>
+    </_Driver>
+  </DetectInstall>
+  <Dependencies>
+    <And>
+      <_OS>
+        <OS>WIN10</OS>
+        <OS>WIN10.*</OS>
+        <OS>WIN10-ENT</OS>
+        <OS>WIN10-PRO</OS>
+      </_OS>
+      <_CPUAddressWidth>
+        <AddressWidth>64</AddressWidth>
+      </_CPUAddressWidth>
+      <Or>
+        <_PnPID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA2264]]></_PnPID>
+        <_PnPID><![CDATA[HDAUDIO\FUNC_01&VEN_10EC&DEV_0285&SUBSYS_17AA225C]]></_PnPID>
+      </Or>
+    </And>
+  </Dependencies>
+  <Files>
+    <Installer>
+      <File>
+        <Name>n23a201w.exe</Name>
+        <CRC>2689162CDD320C2AE8D36CAB991894F7800B4810D0E49B6DD914DF7EA13C1F1F</CRC>
+        <Size>144468816</Size>
+      </File>
+    </Installer>
+    <Readme default="EN">
+      <File id="EN">
+        <Name>n23a201w.txt</Name>
+        <CRC>81938C574A67D0AB618CBFEC09D59C2B5DACB457778DD9C0FFC4A298F6386544</CRC>
+        <Size>7130</Size>
+      </File>
+    </Readme>
+  </Files>
+</Package>

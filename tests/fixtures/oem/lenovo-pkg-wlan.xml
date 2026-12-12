@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?pcdDescriptor version="0230"?>
+<Package name="WLAN_N1MWE" id="n1mwe10w" version="22.10.0.7" hide="False">
+  <Title default="EN">
+    <Desc id="EN">Intel Wireless LAN Driver - 10/11 [64]</Desc>
+  </Title>
+  <Summary default="EN" />
+  <Severity type="1" />
+  <Vendor>Lenovo</Vendor>
+  <ReleaseDate>2020-01-22</ReleaseDate>
+  <Reboot type="3" />
+  <Brand type="2" />
+  <PackageType type="2" />
+  <Install rc="0" type="cmd" default="EN">
+    <Cmdline id="EN">%PACKAGEPATH%\install.exe /s</Cmdline>
+  </Install>
+  <Uninstall />
+  <DetectInstall>
+    <_Driver>
+      <HardwareID><![CDATA[PCI\VEN_8086&DEV_2526&SUBSYS_02E38086]]></HardwareID>
+      <Date>2020-01-10</Date>
+      <Version>22.10.0.7^</Version>
+    </_Driver>
+  </DetectInstall>
+  <Dependencies>
+    <And>
+      <_OS>
+        <OS>WIN10</OS>
+        <OS>WIN10.*</OS>
+        <OS>WIN10-PRO</OS>
+        <OS>WIN11</OS>
+        <OS>WIN11.*</OS>
+        <OS>WIN11-PRO</OS>
+      </_OS>
+      <_CPUAddressWidth>
+        <AddressWidth>64</AddressWidth>
+      </_CPUAddressWidth>
+      <Or>
+        <_PnPID><![CDATA[PCI\VEN_8086&DEV_2526&SUBSYS_02E38086]]></_PnPID>
+        <_PnPID><![CDATA[PCI\VEN_8086&DEV_2526]]></_PnPID>
+      </Or>
+    </And>
+  </Dependencies>
+  <Files>
+    <Installer>
+      <File>
+        <Name>n1mwe10w.exe</Name>
+        <CRC>AAAAAA111111BBBBBB222222CCCCCC333333DDDDDD444444EEEEEE555555FFFF</CRC>
+        <Size>51234567</Size>
+      </File>
+    </Installer>
+    <Readme default="EN">
+      <File id="EN">
+        <Name>n1mwe10w.txt</Name>
+        <CRC>BBBBBB222222CCCCCC333333DDDDDD444444EEEEEE555555FFFFFF66666600</CRC>
+        <Size>4321</Size>
+      </File>
+    </Readme>
+  </Files>
+</Package>

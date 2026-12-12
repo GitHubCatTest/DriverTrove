@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?pcdDescriptor version="0230"?>
+<Package name="CHIPSET_N1CAB" id="n1cab02w" version="10.1.18019.8144" hide="False">
+  <Title default="EN">
+    <Desc id="EN">Chipset Device Software - 10 [64]</Desc>
+  </Title>
+  <Summary default="EN" />
+  <Severity type="3" />
+  <Vendor>Lenovo</Vendor>
+  <ReleaseDate>2019-03-14</ReleaseDate>
+  <Reboot type="0" />
+  <Brand type="2" />
+  <PackageType type="2" />
+  <Dependencies>
+    <And>
+      <_OS>
+        <OS>WIN10</OS>
+        <OS>WIN10.*</OS>
+      </_OS>
+      <_CPUAddressWidth>
+        <AddressWidth>64</AddressWidth>
+      </_CPUAddressWidth>
+      <Or>
+        <_PnPID><![CDATA[PCI\VEN_1022&DEV_DEAD&SUBSYS_DEAD1022]]></_PnPID>
+      </Or>
+    </And>
+  </Dependencies>
+  <Files>
+    <Installer>
+      <File>
+        <Name>n1cab02w.exe</Name>
+        <CRC>CCCCCC333333DDDDDD444444EEEEEE555555FFFFFF66666600000077777711</CRC>
+        <Size>1234567</Size>
+      </File>
+    </Installer>
+  </Files>
+</Package>

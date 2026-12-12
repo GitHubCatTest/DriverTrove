@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DriverTrove-windows-portable
+          path: dist/DriverTrove-*-portable.exe
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $artifact = Get-ChildItem dist/DriverTrove-*-portable.exe | Select-Object -First 1
+          gh release create $env:TAG_NAME $artifact.FullName --title "DriverTrove $env:TAG_NAME" --notes "Portable Windows build. Unsigned artifacts may trigger SmartScreen; verify the release hash and review the source before running."

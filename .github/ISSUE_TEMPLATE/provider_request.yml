@@ -1,0 +1,29 @@
+name: Provider coverage request
+description: Request or propose support for an OEM/component vendor metadata source
+title: "[Provider]: "
+labels: [enhancement, provider]
+body:
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor or OEM
+      placeholder: Example ASUS, Framework, MSI, Realtek audio, AMD GPU
+    validations:
+      required: true
+  - type: textarea
+    id: metadata-source
+    attributes:
+      label: Public metadata source
+      description: Link to an official vendor catalog, feed, or download page. DriverTrove does not use credential-only sources or bypass access controls.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware-scope
+    attributes:
+      label: Hardware scope
+      description: Which devices or machine families should this cover? Exact hardware-ID examples are helpful but optional.
+  - type: textarea
+    id: safety-notes
+    attributes:
+      label: Safety or licensing constraints
+      description: Note any installer-only formats, OEM customization concerns, redistribution restrictions, hashes/signatures, or manual download requirements.
