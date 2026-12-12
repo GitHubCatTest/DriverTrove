@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,6 +62,10 @@
       <symbol id="icon-shield" viewBox="0 0 24 24">
         <path d="M12 3 5 6v5c0 4.4 2.8 8.4 7 10 4.2-1.6 7-5.6 7-10V6z"/>
       </symbol>
+      <symbol id="icon-theme" viewBox="0 0 24 24">
+        <path d="M12 3a9 9 0 1 0 0 18V3Z"/>
+        <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -73,7 +77,6 @@
         <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
         <div class="brand-copy">
           <span class="brand-name">DriverTrove</span>
-          <span class="brand-subtitle">Safe driver updates</span>
         </div>
       </div>
 
@@ -105,7 +108,6 @@
           <span class="status-dot status-dot--muted" id="connectionDot" aria-hidden="true"></span>
           <div>
             <strong id="connectionLabel">Checking bridge</strong>
-            <span id="connectionDetail">Preparing local interface</span>
           </div>
         </div>
       </div>
@@ -117,6 +119,9 @@
           <h1 id="pageTitle">Overview</h1>
         </div>
         <div class="topbar-actions">
+          <button class="icon-button theme-toggle" type="button" id="themeToggle" aria-label="Switch to light theme" title="Switch theme">
+            <svg aria-hidden="true"><use href="#icon-theme"></use></svg>
+          </button>
           <button class="button button-primary" type="button" id="globalScanButton">
             <svg aria-hidden="true"><use href="#icon-scan"></use></svg>
             <span>Scan system</span>
@@ -129,7 +134,6 @@
           <div class="page-heading">
             <div>
               <h2 id="overviewHeading">Overview</h2>
-              <p>A read-only snapshot of this PC. Scan first; change nothing until you understand what is installed.</p>
             </div>
             <output class="last-scan" id="lastScanOutput" aria-live="polite">No scan has run yet</output>
           </div>
@@ -142,7 +146,6 @@
             <section class="panel" aria-labelledby="scanWarningsHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Safety notes</p>
                   <h3 id="scanWarningsHeading">Scan warnings</h3>
                 </div>
               </div>
@@ -153,7 +156,6 @@
             <section class="panel" aria-labelledby="recentActivityHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Audit trail</p>
                   <h3 id="recentActivityHeading">Recent activity</h3>
                 </div>
                 <button class="button button-ghost" type="button" data-nav-target="activity">View all</button>
@@ -167,7 +169,6 @@
           <div class="page-heading">
             <div>
               <h2 id="devicesHeading">Devices</h2>
-              <p>Find a device, check its health, then inspect only the details you need.</p>
             </div>
           </div>
 
@@ -203,7 +204,6 @@
           <section class="panel table-panel" aria-labelledby="deviceInventoryHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Inventory</p>
                 <h3 id="deviceInventoryHeading">Detected hardware</h3>
               </div>
               <output class="result-count" id="deviceResultsMeta">0 devices</output>
@@ -230,15 +230,12 @@
           <div class="page-heading">
             <div>
               <h2 id="updatesHeading">Updates</h2>
-              <p>Check for newer drivers and review confidence before downloading anything.</p>
             </div>
           </div>
 
           <section class="panel scan-actions-panel" aria-labelledby="driverScanHeading">
             <div class="scan-action-copy">
-              <p class="eyebrow">Scan sources</p>
               <h3 id="driverScanHeading">Check for driver updates</h3>
-              <p>Compare device makers’ driver sources with what is installed. Windows Update stays separate so every recommendation has a clear source.</p>
             </div>
             <div class="scan-action-buttons">
               <button class="button button-primary" type="button" id="scanUpdatesButton">
@@ -258,10 +255,8 @@
           <section class="panel" aria-labelledby="offersHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Review</p>
                 <h3 id="offersHeading">Vendor offers</h3>
               </div>
-              <span class="panel-hint">Review reasons and warnings before downloading anything.</span>
             </div>
             <div id="updateNotices"></div>
             <div class="offer-list" id="offersList"></div>
@@ -270,7 +265,6 @@
           <section class="panel" aria-labelledby="windowsResultsHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Separate channel</p>
                 <h3 id="windowsResultsHeading">Windows Update results</h3>
               </div>
             </div>
@@ -282,7 +276,6 @@
           <div class="page-heading">
             <div>
               <h2 id="backupHeading">Recovery</h2>
-              <p>Create safety backups before changing drivers, and roll back only when necessary.</p>
             </div>
           </div>
 
@@ -290,11 +283,9 @@
             <section class="panel" aria-labelledby="backupLocationHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Preparation</p>
                   <h3 id="backupLocationHeading">Backup destination</h3>
                 </div>
               </div>
-              <p class="safety-copy">Choose a folder you can reach if a device stops working. External or secondary storage is preferred.</p>
               <div class="path-box">
                 <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
                 <code id="backupDirectoryPath">No backup directory selected</code>
@@ -308,11 +299,9 @@
             <section class="panel" aria-labelledby="restorePointHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Rollback</p>
                   <h3 id="restorePointHeading">System restore point</h3>
                 </div>
               </div>
-              <p class="safety-copy">Create a Windows restore point before changing drivers. This does not replace a driver backup.</p>
               <div class="button-row">
                 <button class="button button-secondary" type="button" id="createRestorePointButton">
                   <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
@@ -325,10 +314,8 @@
           <section class="panel rollback-panel" aria-labelledby="rollbackHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Recovery</p>
                 <h3 id="rollbackHeading">Roll back a driver</h3>
               </div>
-              <span class="risk-badge">Typed confirmation required</span>
             </div>
             <div class="notice notice-warning">
               <svg aria-hidden="true"><use href="#icon-warning"></use></svg>
@@ -343,7 +330,6 @@
                 <select id="rollbackDeviceSelect">
                   <option value="">Run a system scan first</option>
                 </select>
-                <p class="field-help">Only devices with an installed driver are listed. Run a scan before choosing a device.</p>
               </div>
 
               <div class="field">
@@ -360,15 +346,12 @@
           <details class="advanced-disclosure">
             <summary>
               <span>Advanced manual install</span>
-              <small>Only for a driver package you already trust</small>
             </summary>
           <section class="panel install-panel" aria-labelledby="infInstallHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Advanced servicing</p>
                 <h3 id="infInstallHeading">Guarded INF install</h3>
               </div>
-              <span class="risk-badge">Manual confirmation required</span>
             </div>
             <div class="notice notice-warning">
               <svg aria-hidden="true"><use href="#icon-warning"></use></svg>
@@ -390,10 +373,9 @@
               <div class="field">
                 <label for="infPathDisplay">INF file</label>
                 <div class="input-with-button">
-                  <input id="infPathDisplay" type="text" readonly value="" placeholder="No INF selected" aria-describedby="infPathHelp">
+                  <input id="infPathDisplay" type="text" readonly value="" placeholder="No INF selected">
                   <button class="button button-secondary" type="button" id="chooseInfButton">Choose INF</button>
                 </div>
-                <p class="field-help" id="infPathHelp">The file is not modified when selected.</p>
               </div>
 
               <label class="check-row" for="stageOnlyInput">
@@ -419,7 +401,6 @@
           <section class="panel" aria-labelledby="backupResultsHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Results</p>
                 <h3 id="backupResultsHeading">Recovery log</h3>
               </div>
             </div>
@@ -431,14 +412,12 @@
           <div class="page-heading">
             <div>
               <h2 id="reportHeading">Offline report</h2>
-              <p>Save a portable snapshot for offline review or technician handoff.</p>
             </div>
           </div>
 
           <section class="panel" aria-labelledby="reportReadinessHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Snapshot</p>
                 <h3 id="reportReadinessHeading">Report readiness</h3>
               </div>
             </div>
@@ -448,7 +427,6 @@
           <section class="panel" aria-labelledby="exportHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Export</p>
                 <h3 id="exportHeading">Choose a format</h3>
               </div>
             </div>
@@ -456,17 +434,14 @@
               <button class="export-card" type="button" data-export-format="json">
                 <span class="export-format">JSON</span>
                 <strong>Structured data</strong>
-                <small>Best for tooling, diffing, and archival.</small>
               </button>
               <button class="export-card" type="button" data-export-format="csv">
                 <span class="export-format">CSV</span>
                 <strong>Device table</strong>
-                <small>Best for spreadsheets and inventory review.</small>
               </button>
               <button class="export-card" type="button" data-export-format="html">
                 <span class="export-format">HTML</span>
                 <strong>Readable report</strong>
-                <small>Best for offline sharing with a technician.</small>
               </button>
             </div>
             <div id="exportResults" aria-live="polite"></div>
@@ -477,7 +452,6 @@
           <div class="page-heading">
             <div>
               <h2 id="activityHeading">Activity</h2>
-              <p>A local record of scans, exports, downloads, and recovery actions.</p>
             </div>
             <div class="button-row">
               <select id="activityFilter" aria-label="Filter activity">
@@ -502,7 +476,6 @@
           <div class="page-heading">
             <div>
               <h2 id="settingsHeading">Settings</h2>
-              <p>Keep DriverTrove conservative by default. Changes save locally.</p>
             </div>
           </div>
 
@@ -512,11 +485,19 @@
             <section class="panel" aria-labelledby="behaviorHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Behavior</p>
-                  <h3 id="behaviorHeading">Safety preferences</h3>
+                  <h3 id="behaviorHeading">Preferences</h3>
                 </div>
               </div>
               <div class="settings-list" id="settingsList">
+                <label class="setting-row setting-row--select" for="themeSelect">
+                  <span>
+                    <strong>Theme</strong>
+                  </span>
+                  <select id="themeSelect" aria-label="Theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
                 <label class="setting-row" for="settingSafeMode">
                   <span>
                     <strong>Safe mode</strong>
@@ -544,7 +525,6 @@
             <section class="panel" aria-labelledby="environmentHeading">
               <div class="panel-header">
                 <div>
-                  <p class="eyebrow">Runtime</p>
                   <h3 id="environmentHeading">Environment</h3>
                 </div>
               </div>
@@ -555,7 +535,6 @@
           <section class="panel tools-panel" aria-labelledby="toolsHeading">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Tools</p>
                 <h3 id="toolsHeading">Reports and history</h3>
               </div>
             </div>
@@ -574,7 +553,6 @@
   <aside class="device-drawer" id="deviceDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
     <div class="drawer-header">
       <div>
-        <p class="eyebrow">Device detail</p>
         <h2 id="drawerTitle">Device</h2>
       </div>
       <button class="icon-button" type="button" id="closeDrawerButton" aria-label="Close device details">

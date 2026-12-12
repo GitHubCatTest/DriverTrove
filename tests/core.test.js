@@ -123,6 +123,8 @@ test('renderer-writable settings cannot forge service-owned safety timestamps', 
     assert.equal(updated.lastRestorePointAt, before.lastRestorePointAt);
     assert.equal(updated.lastBackupPath, before.lastBackupPath);
     assert.equal(updated.backupDirectory, before.backupDirectory);
+    assert.equal(store.updateUserSettings({ theme: 'light' }).theme, 'light');
+    assert.equal(store.updateUserSettings({ theme: 'not-a-theme' }).theme, 'dark');
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }

@@ -16,7 +16,7 @@ The preload bridge exposes `window.driverTrove` with these async methods. Every 
 - `openCatalogSearch(query)` -> `{ ok:true }`
 - `revealPath(path)` -> `{ ok:true }`; main only reveals files under the app-managed `Downloads/DriverTrove` directory and never executes them
 - `downloadOffer(offerId)` -> `{ ok:true, result?:DownloadResult }`; every redirect hop is revalidated against the vendor HTTPS allowlist, downloads are capped at 2 GiB and time out after 10 minutes, partial files are deleted on failure, and hash metadata may be bare hex or prefixed as `sha1:`/`sha256:`
-- `getSettings()` / `setSettings(patch)` -> settings object / `{ ok:true, settings }`; renderer-writable keys are limited to `safeMode`, `includeMicrosoftDrivers`, and `scanOnLaunch`. Backup/restore timestamps and the selected backup directory are service-owned or dialog-owned state.
+- `getSettings()` / `setSettings(patch)` -> settings object / `{ ok:true, settings }`; renderer-writable keys are limited to `safeMode`, `includeMicrosoftDrivers`, `scanOnLaunch`, and `theme` (`dark` or `light`). Backup/restore timestamps and the selected backup directory are service-owned or dialog-owned state.
 - `getActivity()` -> `{ ok:true, entries:ActivityEntry[] }`
 - `getEnvironment()` -> `{ ok:true, isPackaged:boolean, platform:string, elevated:boolean, versions:object }`
 

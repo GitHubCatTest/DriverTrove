@@ -5,6 +5,7 @@ const DEFAULT_SETTINGS = {
   safeMode: true,
   includeMicrosoftDrivers: false,
   scanOnLaunch: true,
+  theme: 'dark',
   backupDirectory: '',
   lastBackupAt: null,
   lastBackupPath: '',
@@ -39,13 +40,14 @@ function createSettingsStore(filePath) {
       next.safeMode = Boolean(next.safeMode);
       next.includeMicrosoftDrivers = Boolean(next.includeMicrosoftDrivers);
       next.scanOnLaunch = Boolean(next.scanOnLaunch);
+      next.theme = next.theme === 'light' ? 'light' : 'dark';
       next.backupDirectory = String(next.backupDirectory || '');
       next.lastBackupPath = String(next.lastBackupPath || '');
       write(next);
       return next;
     },
     updateUserSettings(patch) {
-      return this.update(patch, ['safeMode', 'includeMicrosoftDrivers', 'scanOnLaunch']);
+      return this.update(patch, ['safeMode', 'includeMicrosoftDrivers', 'scanOnLaunch', 'theme']);
     }
   };
 }

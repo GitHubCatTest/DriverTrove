@@ -4,8 +4,15 @@
   const DEFAULT_SETTINGS = {
     safeMode: true,
     includeMicrosoftDrivers: false,
-    scanOnLaunch: true
+    scanOnLaunch: true,
+    theme: 'dark'
   };
+
+  try {
+    document.documentElement.dataset.theme = window.localStorage.getItem('drivertrove-theme') === 'light' ? 'light' : 'dark';
+  } catch {
+    document.documentElement.dataset.theme = 'dark';
+  }
 
   const REQUIRED_METHODS = [
     'scanSystem',
@@ -680,13 +687,13 @@
         }
       ],
       notices: [
-        'Offers are metadata candidates. DriverTrove does not execute or install vendor packages automatically.',
-        'Low-confidence or generic packages remain visible so you can review them; they are not treated as correct.'
+        'Offers are metadata candidates; packages never execute automatically.',
+        'Low-confidence and generic matches require manual review.'
       ],
       errors: [
         {
           provider: 'Generic driver aggregation feed',
-          message: 'Feed metadata is incomplete; entries are retained only for manual review.'
+          message: 'Feed metadata incomplete; manual review required.'
         }
       ],
       summary: {
@@ -1028,7 +1035,7 @@
 
   function cacheElements() {
     const ids = [
-      'mainContent', 'pageTitle', 'connectionDot', 'connectionLabel', 'connectionDetail',
+      'mainContent', 'pageTitle', 'connectionDot', 'connectionLabel', 'themeToggle', 'themeSelect',
       'globalScanButton', 'lastScanOutput', 'overviewStatusRegion',
       'overviewMetrics', 'overviewWarnings', 'overviewSystemContext', 'overviewActivity',
       'deviceStatusRegion', 'deviceSearch', 'deviceClassFilter', 'deviceStatusFilter',
@@ -1079,7 +1086,6 @@
       el.toastRegion.firstElementChild.remove();
     }
     el.toastRegion.appendChild(toast);
-    announce(`${title}. ${message}`);
     window.setTimeout(() => {
       if (toast.isConnected) {
         toast.remove();
@@ -1113,7 +1119,7 @@
       <div class="state-block state-block--${escapeAttribute(kind)}">
         <div class="state-block-inner">
           <strong>${escapeHtml(title)}</strong>
-          <p>${escapeHtml(message)}</p>
+          ${kind === 'error' ? `<p>${escapeHtml(message)}</p>` : ''}
           ${actionHtml}
         </div>
       </div>
@@ -1143,7 +1149,7 @@
         ${iconUse(icon)}
         <div>
           <strong>${escapeHtml(title)}</strong>
-          <p>${escapeHtml(message)}</p>
+          ${message ? `<p>${escapeHtml(message)}</p>` : ''}
         </div>
       </div>
     `;
@@ -1156,7 +1162,6 @@
       <article class="metric-card ${tone ? `metric-card--${escapeAttribute(tone)}` : ''} ${longValue ? 'metric-card--long' : ''}">
         <p class="metric-label">${escapeHtml(label)}</p>
         <span class="metric-value">${escapeHtml(value)}</span>
-        <span class="metric-detail">${escapeHtml(detail)}</span>
         ${meterHtml}
       </article>
     `;
@@ -1197,8 +1202,9 @@
     $$('.page').forEach((section) => {
       section.hidden = section.id !== `page-${page}`;
     });
+    const navPage = page === 'report' || page === 'activity' ? 'settings' : page;
     $$('.nav-item[data-page]').forEach((item) => {
-      const active = item.dataset.page === page;
+      const active = item.dataset.page === navPage;
       item.classList.toggle('is-active', active);
       if (active) {
         item.setAttribute('aria-current', 'page');
@@ -1247,7 +1253,6 @@
       state.bridgeMode = 'mock';
       el.connectionDot.className = 'status-dot status-dot--mock';
       el.connectionLabel.textContent = 'Demo mode';
-      el.connectionDetail.textContent = 'Sample data only';
       return;
     }
 
@@ -1256,12 +1261,10 @@
       state.bridgeMode = 'electron';
       el.connectionDot.className = 'status-dot status-dot--ok';
       el.connectionLabel.textContent = 'Ready';
-      el.connectionDetail.textContent = 'Local driver service connected';
     } else {
       state.bridgeMode = 'partial';
       el.connectionDot.className = 'status-dot status-dot--error';
       el.connectionLabel.textContent = 'Limited connection';
-      el.connectionDetail.textContent = 'Some local features are unavailable';
     }
   }
 
@@ -1423,7 +1426,7 @@
 
   function renderOverviewWarnings(scan) {
     if (!scan.warnings.length) {
-      el.overviewWarnings.innerHTML = noticeHtml('success', 'No scan warnings', 'The read-only scan did not report any driver or inventory warnings.');
+      el.overviewWarnings.innerHTML = noticeHtml('success', 'No scan warnings', '');
       return;
     }
 
@@ -1620,7 +1623,7 @@
       const manufacturer = compactText(device.manufacturer, 'Manufacturer unknown');
       const version = compactText(device.driverVersion, device.missingDriver ? 'No driver installed' : 'Version unknown');
       return `
-        <tr tabindex="0" data-device-key="${escapeAttribute(key)}" aria-label="Inspect ${escapeAttribute(compactText(device.deviceName, 'device'))}">
+        <tr data-device-key="${escapeAttribute(key)}">
           <td>
             <div class="device-name">
               <strong>${escapeHtml(compactText(device.deviceName, 'Unknown device'))}</strong>
@@ -1681,12 +1684,6 @@
       }
     });
 
-    el.deviceTableBody.addEventListener('keydown', (event) => {
-      if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('tr[data-device-key]')) {
-        event.preventDefault();
-        openDeviceDrawer(event.target.dataset.deviceKey);
-      }
-    });
   }
 
   function clearDeviceFilters() {
@@ -1758,6 +1755,11 @@
       }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
+      if (!el.deviceDrawer.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -1854,7 +1856,7 @@
         ${iconUse(health.kind === 'ok' ? 'check' : 'warning')}
         <div>
           <strong>${escapeHtml(health.label)}</strong>
-          <p>${health.kind === 'ok' ? 'Windows did not report a blocking problem for this device.' : 'Review this device carefully before changing anything.'}</p>
+          ${health.kind === 'ok' ? '' : '<p>Review this device carefully before changing anything.</p>'}
         </div>
       </div>
 
@@ -1870,7 +1872,6 @@
           <button class="button button-primary" type="button" data-drawer-action="updates">Check updates</button>
           <button class="button button-secondary" type="button" data-drawer-action="rollback" ${device.missingDriver ? 'disabled' : ''}>Prepare rollback</button>
         </div>
-        <p class="text-muted">These actions only look up information or prepare a guarded recovery step. Nothing is installed automatically.</p>
       </section>
 
       <details class="technical-details">
@@ -2176,7 +2177,6 @@
               <span class="confidence-value">${offer.confidence}%</span>
             </header>
             <meter class="confidence-meter" min="0" max="100" low="55" high="80" optimum="100" value="${offer.confidence}" aria-label="Confidence ${offer.confidence} percent">${offer.confidence}%</meter>
-            <p class="confidence-copy">${escapeHtml(band.copy)}</p>
           </div>
         </div>
 
@@ -2706,13 +2706,13 @@
         ${reportCheck('Windows Update', windowsReady, windowsReady ? `${asArray(state.windowsResult.updates).length} updates · ${formatDateTime(state.windowsResult.scannedAt)}` : 'Microsoft channel not checked')}
         ${reportCheck('Activity', activityReady, activityReady ? `${state.activity.length} entries available` : 'No audit entries yet')}
       </div>
-      ${!scanReady ? '<div class="notice notice-warning notice-spaced">' : '<div class="notice notice-info notice-spaced">'}
-        ${iconUse(scanReady ? 'info' : 'warning')}
+      ${!scanReady ? `<div class="notice notice-warning notice-spaced">
+        ${iconUse('warning')}
         <div>
-          <strong>${scanReady ? 'Report snapshot is ready.' : 'A fresh scan is recommended.'}</strong>
-          <p>${scanReady ? 'Exports use the most recent data held by the DriverTrove service.' : 'You can still export what the service has, but scan first for a useful technician report.'}</p>
+          <strong>A fresh scan is recommended.</strong>
+          <p>Scan first for a useful technician report.</p>
         </div>
-      </div>
+      </div>` : ''}
     `;
   }
 
@@ -2763,7 +2763,7 @@
 
   function renderExportResults() {
     if (!state.exportLog.length) {
-      el.exportResults.innerHTML = noticeHtml('info', 'No exports yet this session', 'Choose JSON, CSV, or HTML. The save location is controlled by the local export dialog.');
+      el.exportResults.innerHTML = '';
       return;
     }
 
@@ -2883,11 +2883,30 @@
       safeMode: typeof settings.safeMode === 'boolean' ? settings.safeMode : DEFAULT_SETTINGS.safeMode,
       includeMicrosoftDrivers: typeof settings.includeMicrosoftDrivers === 'boolean' ? settings.includeMicrosoftDrivers : DEFAULT_SETTINGS.includeMicrosoftDrivers,
       scanOnLaunch: typeof settings.scanOnLaunch === 'boolean' ? settings.scanOnLaunch : DEFAULT_SETTINGS.scanOnLaunch,
+      theme: settings.theme === 'light' ? 'light' : 'dark',
       ...(typeof settings.backupDirectory === 'string' ? { backupDirectory: settings.backupDirectory } : {}),
       ...(settings.lastBackupAt ? { lastBackupAt: settings.lastBackupAt } : {}),
       ...(settings.lastBackupPath ? { lastBackupPath: settings.lastBackupPath } : {}),
       ...(settings.lastRestorePointAt ? { lastRestorePointAt: settings.lastRestorePointAt } : {})
     };
+  }
+
+  function applyTheme(theme) {
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      window.localStorage.setItem('drivertrove-theme', nextTheme);
+    } catch {
+      // Settings persistence still lives in the main-process settings file.
+    }
+    if (el.themeToggle) {
+      const target = nextTheme === 'light' ? 'dark' : 'light';
+      el.themeToggle.setAttribute('aria-label', `Switch to ${target} theme`);
+      el.themeToggle.setAttribute('title', `Switch to ${target} theme`);
+    }
+    if (el.themeSelect) {
+      el.themeSelect.value = nextTheme;
+    }
   }
 
   function setupSettingsControls() {
@@ -2898,6 +2917,16 @@
       }
       await updateSetting(input.dataset.setting, input.checked, input);
     });
+    if (el.themeSelect) {
+      el.themeSelect.addEventListener('change', async () => {
+        await updateTheme(el.themeSelect.value);
+      });
+    }
+    if (el.themeToggle) {
+      el.themeToggle.addEventListener('click', async () => {
+        await updateTheme(state.settings.theme === 'light' ? 'dark' : 'light');
+      });
+    }
   }
 
   async function loadSettings(showErrors = true) {
@@ -2907,6 +2936,7 @@
       state.settings = settings;
       state.settingsLoaded = true;
       state.settingsError = null;
+      applyTheme(settings.theme);
       if (typeof settings.backupDirectory === 'string' && settings.backupDirectory) {
         state.backupDirectory = settings.backupDirectory;
         el.backupDirectoryPath.textContent = settings.backupDirectory;
@@ -2929,6 +2959,11 @@
     $$('input[data-setting]', el.settingsList).forEach((input) => {
       input.checked = Boolean(state.settings[input.dataset.setting]);
     });
+    if (state.settingsLoaded) {
+      applyTheme(state.settings.theme);
+    } else if (el.themeSelect) {
+      el.themeSelect.value = state.settings.theme || document.documentElement.dataset.theme || DEFAULT_SETTINGS.theme;
+    }
     updateInstallControls();
   }
 
@@ -2958,6 +2993,38 @@
     state.settingsError = null;
     renderSettings();
     showToast('Setting saved', `${key} is now ${state.settings[key] ? 'enabled' : 'disabled'}.`, 'success');
+    loadActivity(false);
+  }
+
+  async function updateTheme(theme) {
+    if (theme !== 'dark' && theme !== 'light') {
+      return;
+    }
+
+    const previousTheme = state.settings.theme || DEFAULT_SETTINGS.theme;
+    applyTheme(theme);
+    state.settings.theme = theme;
+    if (el.themeSelect) el.themeSelect.disabled = true;
+    if (el.themeToggle) el.themeToggle.disabled = true;
+
+    const result = await invoke('setSettings', { theme });
+    if (el.themeSelect) el.themeSelect.disabled = false;
+    if (el.themeToggle) el.themeToggle.disabled = false;
+
+    if (isFailure(result)) {
+      state.settings.theme = previousTheme;
+      applyTheme(previousTheme);
+      showToast('Theme not saved', failureText(result, 'Could not save the theme.'), 'error');
+      return;
+    }
+
+    const settings = settingsFromResponse(result);
+    if (settings) {
+      state.settings = settings;
+    }
+    state.settingsError = null;
+    renderSettings();
+    announce(`${theme === 'light' ? 'Light' : 'Dark'} theme enabled`);
     loadActivity(false);
   }
 
