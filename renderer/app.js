@@ -1030,7 +1030,7 @@
     const ids = [
       'mainContent', 'pageTitle', 'connectionDot', 'connectionLabel', 'connectionDetail',
       'globalScanButton', 'lastScanOutput', 'overviewStatusRegion',
-      'overviewMetrics', 'overviewWarnings', 'overviewActivity',
+      'overviewMetrics', 'overviewWarnings', 'overviewSystemContext', 'overviewActivity',
       'deviceStatusRegion', 'deviceSearch', 'deviceClassFilter', 'deviceStatusFilter',
       'clearDeviceFiltersButton', 'deviceResultsMeta', 'deviceTableBody', 'deviceTableWrap',
       'deviceDrawer', 'drawerBackdrop', 'drawerTitle', 'drawerContent', 'closeDrawerButton',
@@ -1339,6 +1339,8 @@
       el.overviewStatusRegion.innerHTML = '';
       el.overviewMetrics.innerHTML = Array.from({ length: 4 }, () => '<article class="metric-card"><div class="skeleton-block skeleton-block--metric"></div></article>').join('');
       el.overviewWarnings.innerHTML = loadingBlock('Collecting scan warnings');
+      el.overviewSystemContext.hidden = true;
+      el.overviewSystemContext.innerHTML = '';
       el.lastScanOutput.textContent = 'Scan in progress';
       return;
     }
@@ -1347,6 +1349,8 @@
       el.overviewStatusRegion.innerHTML = noticeHtml('error', 'Scan unavailable', state.scanError);
       el.overviewMetrics.innerHTML = '';
       el.overviewWarnings.innerHTML = stateBlock('error', 'Warnings unavailable', 'Scan warnings cannot be read until the scan succeeds.');
+      el.overviewSystemContext.hidden = true;
+      el.overviewSystemContext.innerHTML = '';
       el.lastScanOutput.textContent = 'Scan failed';
       return;
     }
@@ -1355,6 +1359,8 @@
       el.overviewStatusRegion.innerHTML = '';
       el.overviewMetrics.innerHTML = '';
       el.overviewWarnings.innerHTML = stateBlock('empty', 'No warnings yet', 'Scan warnings will appear here after the scan finishes.');
+      el.overviewSystemContext.hidden = true;
+      el.overviewSystemContext.innerHTML = '';
       el.lastScanOutput.textContent = 'No scan has run yet';
       return;
     }
@@ -1392,7 +1398,27 @@
     ].join('');
 
     renderOverviewWarnings(scan);
+    renderOverviewSystem(scan);
     renderOverviewActivity();
+  }
+
+  function renderOverviewSystem(scan) {
+    const host = scan.host || {};
+    const model = `${compactText(host.manufacturer, '')} ${compactText(host.model, '')}`.trim();
+    const windows = [compactText(host.caption, '').replace(/^Microsoft\s+/, ''), compactText(host.displayVersion, '')].filter(Boolean).join(' ');
+    const rows = [
+      ['Device', model || 'Windows PC'],
+      ['Windows', windows || compactText(host.version, 'Version unknown')],
+      ['Scan mode', 'Read-only']
+    ];
+
+    el.overviewSystemContext.innerHTML = `
+      <div class="system-context-title">This PC</div>
+      <dl>
+        ${rows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+      </dl>
+    `;
+    el.overviewSystemContext.hidden = false;
   }
 
   function renderOverviewWarnings(scan) {
@@ -2050,13 +2076,23 @@
       return;
     }
 
-    const notices = state.updateResult.notices.map((notice) => noticeHtml('info', 'Update source note', notice));
+    const notices = state.updateResult.notices.length ? `
+      <div class="notice notice-info">
+        ${iconUse('info')}
+        <div>
+          <strong>Before downloading</strong>
+          <ul class="warning-list">
+            ${state.updateResult.notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    ` : '';
     const errors = state.updateResult.errors.map((providerError) => {
       const provider = compactText(providerError && (providerError.provider || providerError.name), 'Provider');
       const message = compactText(providerError && (providerError.message || providerError.error), 'Provider returned an unknown error.');
       return noticeHtml('warning', `${provider} warning`, message);
     });
-    el.updateNotices.innerHTML = [...notices, ...errors].join('');
+    el.updateNotices.innerHTML = [notices, ...errors].filter(Boolean).join('');
   }
 
   function confidenceBand(confidence) {
