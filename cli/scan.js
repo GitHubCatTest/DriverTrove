@@ -9,7 +9,10 @@ async function main() {
   const output = { scan };
 
   if (args.has('--updates')) {
-    output.updates = await scanUpdates(scan, { includeWindowsUpdate: args.has('--windows') });
+    output.updates = await scanUpdates(scan, {
+      includeWindowsUpdate: args.has('--windows'),
+      includeMicrosoftDrivers: args.has('--include-microsoft')
+    });
   } else if (args.has('--windows')) {
     output.windowsUpdate = await scanWindowsDriverUpdates();
   }

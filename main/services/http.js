@@ -1,4 +1,3 @@
-const http = require('node:http');
 const https = require('node:https');
 const zlib = require('node:zlib');
 
@@ -38,13 +37,12 @@ function responseWrapper(buffer, response, finalUrl) {
 
 function requestOnce(url, options, redirectCount, resolve, reject) {
   const parsed = url instanceof URL ? url : new URL(String(url));
-  const client = parsed.protocol === 'http:' ? http : https;
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    reject(new Error(`Unsupported URL protocol ${parsed.protocol}`));
+  if (parsed.protocol !== 'https:') {
+    reject(new Error(`Only HTTPS metadata URLs are allowed (received ${parsed.protocol})`));
     return;
   }
 
-  const request = client.request(parsed, {
+  const request = https.request(parsed, {
     method: options.method || 'GET',
     headers: {
       'accept': '*/*',

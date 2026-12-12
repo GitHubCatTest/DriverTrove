@@ -83,6 +83,7 @@ Useful CLI scan:
 npm run scan -- --summary
 npm run scan -- --updates --summary
 npm run scan -- --updates --windows --summary
+npm run scan -- --updates --include-microsoft --summary
 ```
 
 Build a portable Windows executable:
